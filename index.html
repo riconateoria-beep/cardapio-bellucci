@@ -1039,6 +1039,29 @@ function mapDbCategory(row){
   return { id: row.id, name: row.name, icon: row.icon, img: row.img || undefined };
 }
 
+/* ===================== DISPONIBILIDADE POR HORÁRIO ===================== */
+// Itens cujo nome/categoria combinam com "match" só aparecem a partir de "from" (horário de Brasília).
+const TIME_RESTRICTED = [
+  { match: /hot\s*-?\s*dog/i, from: "19:00" }
+];
+
+function nowMinutesSaoPaulo(){
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hour12: false
+  }).formatToParts(new Date());
+  const hh = Number(parts.find(p=>p.type==="hour").value) % 24;
+  const mm = Number(parts.find(p=>p.type==="minute").value);
+  return hh*60 + mm;
+}
+
+function isProductAvailableNow(p){
+  const catName = (CATEGORIES.find(c=>c.id===p.cat) || {}).name || "";
+  const rule = TIME_RESTRICTED.find(r=> r.match.test(p.name) || r.match.test(catName) || r.match.test(p.cat));
+  if(!rule) return true;
+  const [h, m] = rule.from.split(":").map(Number);
+  return nowMinutesSaoPaulo() >= h*60 + m;
+}
+
 async function loadStoreData(){
   const [catsRes, prodsRes, settingsRes] = await Promise.all([
     window.sb.from("categories").select("*").order("sort_order"),
@@ -1051,7 +1074,12 @@ async function loadStoreData(){
   if(settingsRes.error) throw settingsRes.error;
 
   CATEGORIES = catsRes.data.map(mapDbCategory);
-  PRODUCTS = prodsRes.data.map(mapDbProduct);
+  PRODUCTS = prodsRes.data.map(mapDbProduct).filter(isProductAvailableNow);
+
+  // remove do carrinho salvo itens que não estão disponíveis neste horário
+  const before = cart.length;
+  cart = cart.filter(l=> l.id==="combo-custom" || PRODUCTS.some(p=>p.id===l.id));
+  if(cart.length !== before) saveCart();
 
   if(settingsRes.data){
     SETTINGS = {
