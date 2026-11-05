@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bellucci | Açaí, Pizza no Cone & Sorvete Tailandês</title>
-<link rel="icon" href="images/logo.png">
+<link rel="icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script src="assets/supabase-client.js"></script>
 
 <!-- Google Analytics (GA4) — TODO: troque G-XXXXXXXXXX pelo seu Measurement ID real (2 ocorrências abaixo) -->
@@ -909,7 +909,7 @@
 
 <header>
   <div class="brand">
-    <img src="images/logo.png" alt="Bellucci" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+    <img src="assets/icon-192.png" alt="Bellucci" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
     <div class="brand-fallback" style="display:none;">Be</div>
     <span>Bellucci</span>
   </div>
@@ -918,7 +918,7 @@
 
 <section class="hero" id="hero">
   <div class="hero-seal hero-el">
-    <img src="images/logo.png" alt="Bellucci" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+    <img src="assets/icon-192.png" alt="Bellucci" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
     <div class="fallback" style="display:none;">Be</div>
   </div>
   <h1 class="hero-el">Bellucci</h1>
@@ -1042,7 +1042,7 @@ function mapDbCategory(row){
 /* ===================== DISPONIBILIDADE POR HORÁRIO ===================== */
 // Itens cujo nome/categoria combinam com "match" só aparecem a partir de "from" (horário de Brasília).
 const TIME_RESTRICTED = [
-  { match: /hot\s*-?\s*dog/i, from: "19:00" }
+  { match: /cachorro|hot\s*-?\s*dog/i, from: "19:00" }
 ];
 
 function nowMinutesSaoPaulo(){
@@ -2155,6 +2155,7 @@ function buildCheckoutHTML(){
       <button class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
       <div class="modal-title">Finalizar Pedido</div>
       <div class="modal-sub">Preencha seus dados para enviarmos o pedido certinho pelo WhatsApp.</div>
+      ${computeStoreOpenNow() ? '' : '<div class="modal-sub" style="color:#e8c56a;margin-top:6px;">⏰ A loja está fechada agora. Se quiser, envie o pedido mesmo assim: ele fica na fila e é preparado quando abrirmos.</div>'}
 
       <div class="checkout-summary">
         <div id="checkout-items">${buildCheckoutItemsHTML()}</div>
@@ -2273,21 +2274,29 @@ function wireCheckoutEvents(){
 }
 
 async function insertOrderRecord({name, phone, address, payment, troco, total}){
-  try{
-    await window.sb.from("orders").insert({
-      customer_name: name,
-      customer_phone: phone,
-      address: address,
-      payment_method: payment,
-      troco: troco || null,
-      items: cart.map(l=>({id:l.id, name:l.name, qty:l.qty, unitPrice:l.unitPrice, note:l.note||null})),
-      total: total,
-      coupon_code: appliedCoupon ? appliedCoupon.code : null,
-      roleta_prize: checkoutRoletaPrize || null
-    });
-  }catch(e){
-    console.error("Falha ao salvar pedido no painel:", e);
+  const row = {
+    customer_name: name,
+    customer_phone: phone,
+    address: address,
+    payment_method: payment,
+    troco: troco || null,
+    items: cart.map(l=>({id:l.id, name:l.name, qty:l.qty, unitPrice:l.unitPrice, note:l.note||null})),
+    total: total,
+    coupon_code: appliedCoupon ? appliedCoupon.code : null,
+    roleta_prize: checkoutRoletaPrize || null
+  };
+  // o supabase devolve { error } em vez de lançar: antes a falha passava em silêncio. Tenta 3 vezes.
+  for(let tentativa = 1; tentativa <= 3; tentativa++){
+    try{
+      const { error } = await window.sb.from("orders").insert(row);
+      if(!error) return true;
+      console.error("Falha ao salvar pedido no painel (tentativa " + tentativa + "):", error);
+    }catch(e){
+      console.error("Falha ao salvar pedido no painel (tentativa " + tentativa + "):", e);
+    }
+    if(tentativa < 3) await new Promise(r=>setTimeout(r, 700 * tentativa));
   }
+  return false;
 }
 
 async function submitCheckout(){

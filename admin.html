@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Pedidos">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600,700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script src="assets/supabase-client.js"></script>
 <style>
   :root{
@@ -653,6 +653,8 @@
 <div class="wa-notify-stack" id="wa-notify-stack"></div>
 
 <script>
+/* Tudo que vem do cliente (nome, itens, endereço, observações) passa por esc() antes de ir para o HTML. */
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ADMIN_EMAIL = "luizaugustoxaviercunha@gmail.com";
 
 /* ===================== AUTH ===================== */
@@ -791,7 +793,7 @@ function renderCategoriesTable(){
     return `
       <tr>
         <td style="font-size:20px;">${c.icon || "—"}</td>
-        <td>${c.name}</td>
+        <td>${esc(c.name)}</td>
         <td>${c.sort_order}</td>
         <td>${productCount}</td>
         <td>
@@ -1169,11 +1171,11 @@ function orderItemsHTML(o){
       // combo/açaí notes are "sub-item, sub-item · Economia de..." — break
       // each piece onto its own line instead of one long run-on paragraph
       const [itemsPart, ...extraParts] = it.note.split(" · ");
-      const subItems = itemsPart.split(", ").map(s=>`<div class="order-card-subitem">${s}</div>`).join("");
-      const extras = extraParts.map(s=>`<div class="order-card-note">${s}</div>`).join("");
+      const subItems = itemsPart.split(", ").map(s=>`<div class="order-card-subitem">${esc(s)}</div>`).join("");
+      const extras = extraParts.map(s=>`<div class="order-card-note">${esc(s)}</div>`).join("");
       noteHTML = subItems + extras;
     }
-    return `<div class="order-card-item"><span class="order-card-item-main">${it.qty}x ${it.name}</span>${noteHTML}</div>`;
+    return `<div class="order-card-item"><span class="order-card-item-main">${esc(it.qty)}x ${esc(it.name)}</span>${noteHTML}</div>`;
   }).join("");
 }
 
@@ -1207,13 +1209,13 @@ function renderKanbanBoard(){
       return `
         <div class="order-card" draggable="true" data-id="${o.id}" data-status="${o.status}">
           <div class="order-card-top">
-            <span class="order-card-name">${o.customer_name} <button class="order-edit-link" data-edit-order="${o.id}" type="button">✎</button></span>
+            <span class="order-card-name">${esc(o.customer_name)} <button class="order-edit-link" data-edit-order="${o.id}" type="button">✎</button></span>
             <span class="order-card-time">${when}</span>
           </div>
           <div class="order-card-items">${orderItemsHTML(o)}</div>
           <div class="order-card-foot">
             <span class="order-card-total">R$ ${Number(o.total).toFixed(2).replace('.',',')}</span>
-            <span class="order-card-pay">${o.payment_method}</span>
+            <span class="order-card-pay">${esc(o.payment_method)}</span>
           </div>
           ${status==='em_entrega'
             ? `<button class="order-card-complete" data-id="${o.id}">✓ Concluir (Entregue)</button>`
@@ -1297,7 +1299,7 @@ function notifyCustomerStatus(order, status){
   const card = document.createElement("div");
   card.className = "wa-notify";
   card.innerHTML = `
-    <div class="wa-notify-text">📲 Avisar <b>${order.customer_name}</b> — "${STATUS_LABEL[status]}"?</div>
+    <div class="wa-notify-text">📲 Avisar <b>${esc(order.customer_name)}</b> — "${STATUS_LABEL[status]}"?</div>
     <div class="wa-notify-actions">
       <a class="btn btn-gold btn-sm" href="${link}" target="_blank" rel="noopener">Enviar WhatsApp</a>
       <button class="wa-notify-dismiss" type="button">Agora não</button>
@@ -1325,12 +1327,12 @@ async function updateOrderStatus(id, status){
 /* ---------- criar/editar pedido ---------- */
 function openOrderForm(order){
   const isEdit = !!order;
-  const itemsText = isEdit ? (order.items || []).map(it=>`${it.qty}x ${it.name}`).join("\n") : "";
+  const itemsText = isEdit ? (order.items || []).map(it=>`${esc(it.qty)}x ${esc(it.name)}`).join("\n") : "";
   openModal(`
     <h3>${isEdit ? "Editar pedido" : "Novo pedido (manual)"}</h3>
-    <div class="field"><label>Nome do cliente</label><input type="text" id="of-name" value="${isEdit ? order.customer_name.replace(/"/g,'&quot;') : ''}"></div>
-    <div class="field"><label>WhatsApp</label><input type="text" id="of-phone" value="${isEdit ? (order.customer_phone||'') : ''}" placeholder="13999998888"></div>
-    <div class="field"><label>Endereço</label><input type="text" id="of-address" value="${isEdit ? order.address.replace(/"/g,'&quot;') : ''}"></div>
+    <div class="field"><label>Nome do cliente</label><input type="text" id="of-name" value="${isEdit ? esc(order.customer_name) : ''}"></div>
+    <div class="field"><label>WhatsApp</label><input type="text" id="of-phone" value="${isEdit ? esc(order.customer_phone||'') : ''}" placeholder="13999998888"></div>
+    <div class="field"><label>Endereço</label><input type="text" id="of-address" value="${isEdit ? esc(order.address) : ''}"></div>
     <div class="field">
       <label>Itens (um por linha, ex: "2x Açaí 500ml")${isEdit ? ' — não recalcula o total sozinho' : ''}</label>
       <textarea id="of-items" rows="4" placeholder="1x Açaí 500ml${String.fromCharCode(10)}1x Água Mineral">${itemsText}</textarea>
@@ -1344,7 +1346,7 @@ function openOrderForm(order){
         <option value="Dinheiro" ${isEdit && order.payment_method==='Dinheiro' ? 'selected':''}>Dinheiro</option>
       </select>
     </div>
-    <div class="field"><label>Troco (opcional)</label><input type="text" id="of-troco" value="${isEdit && order.troco ? order.troco : ''}"></div>
+    <div class="field"><label>Troco (opcional)</label><input type="text" id="of-troco" value="${isEdit && order.troco ? esc(order.troco) : ''}"></div>
     <div class="modal-actions">
       <button class="btn btn-outline" id="of-cancel">Cancelar</button>
       <button class="btn btn-gold" id="of-save">${isEdit ? "Salvar" : "Criar pedido"}</button>
@@ -1397,11 +1399,11 @@ async function openOrderHistory(){
   if(error){ showToast("Erro ao carregar histórico"); return; }
   const rows = (data || []).map(o=>{
     const when = new Date(o.created_at).toLocaleString("pt-BR", { timeZone:"America/Sao_Paulo", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
-    const itemsSummary = (o.items || []).map(it=>`${it.qty}x ${it.name}`).join(", ");
+    const itemsSummary = (o.items || []).map(it=>`${esc(it.qty)}x ${esc(it.name)}`).join(", ");
     return `
       <tr>
         <td>${when}</td>
-        <td>${o.customer_name}</td>
+        <td>${esc(o.customer_name)}</td>
         <td title="${itemsSummary.replace(/"/g,'&quot;')}">${itemsSummary.length>34 ? itemsSummary.slice(0,34)+"…" : itemsSummary}</td>
         <td>R$ ${Number(o.total).toFixed(2).replace('.',',')}</td>
         <td><span class="pill ${o.status==='entregue' ? 'pill-active' : 'pill-inactive'}">${STATUS_LABEL[o.status]}</span></td>
@@ -1725,7 +1727,7 @@ async function openCustomerPurchases(phone, name){
 
   const rows = (data || []).map(o=>{
     const when = new Date(o.created_at).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"});
-    const itemsSummary = (o.items || []).map(it=>`${it.qty}x ${it.name}`).join(", ");
+    const itemsSummary = (o.items || []).map(it=>`${esc(it.qty)}x ${esc(it.name)}`).join(", ");
     const excluded = o.status === "cancelado";
     return `
       <tr style="${excluded ? 'opacity:.45;' : ''}">
@@ -1787,7 +1789,7 @@ function renderHiddenCustomersTable(){
   empty.style.display = "none";
   tbody.innerHTML = hidden.map(c=>`
     <tr>
-      <td>${c.name}</td>
+      <td>${esc(c.name)}</td>
       <td>${formatPhoneDisplay(c.phone)}</td>
       <td><button class="btn btn-outline btn-sm" data-reactivate="${c.phone}">Reativar</button></td>
     </tr>
@@ -1814,7 +1816,7 @@ function openPlayerCard(c){
       <div class="player-card-inner">
         <div class="player-card-badge">${TIER_EMOJI[c.tier]} ${TIER_LABEL[c.tier]}</div>
         <div class="player-card-avatar">${initials || "?"}</div>
-        <div class="player-card-name">${c.name}</div>
+        <div class="player-card-name">${esc(c.name)}</div>
         <div class="player-card-phone">${formatPhoneDisplay(c.phone)}</div>
         <div class="player-card-stats">
           <div class="pcs-item"><div class="pcs-label">Pedidos</div><div class="pcs-value">${c.count}</div></div>
@@ -1827,7 +1829,7 @@ function openPlayerCard(c){
         ${c.favorite ? `
           <div class="player-card-fav">
             <div class="player-card-fav-label">🍇 Produto favorito</div>
-            <div class="player-card-fav-value">${c.favorite.name} <span style="color:rgba(244,236,218,.4);font-weight:400;">(${c.favorite.qty}x)</span></div>
+            <div class="player-card-fav-value">${esc(c.favorite.name)} <span style="color:rgba(244,236,218,.4);font-weight:400;">(${c.favorite.qty}x)</span></div>
           </div>
         ` : ""}
         <div class="player-card-xp-label"><span>Progresso pra próxima recompensa</span><span>${c.count % n}/${n}</span></div>
@@ -1870,7 +1872,7 @@ function renderCustomersTable(){
   tbody.innerHTML = visible.map((c,i)=>`
     <tr>
       <td><input type="checkbox" class="customer-select-check" data-phone="${c.phone}" ${selectedCustomerPhones.has(c.phone) ? "checked" : ""}></td>
-      <td>${TIER_EMOJI[c.tier]} ${c.name}</td>
+      <td>${TIER_EMOJI[c.tier]} ${esc(c.name)}</td>
       <td>${formatPhoneDisplay(c.phone)}</td>
       <td>${c.count}</td>
       <td>R$ ${c.totalSpent.toFixed(2).replace('.',',')}</td>
@@ -1922,7 +1924,7 @@ function renderMilestoneTable(){
   empty.style.display = "none";
   tbody.innerHTML = hit.map(c=>`
     <tr>
-      <td>${c.name}</td>
+      <td>${esc(c.name)}</td>
       <td>${formatPhoneDisplay(c.phone)}</td>
       <td>${c.count}</td>
       <td>R$ ${c.totalSpent.toFixed(2).replace('.',',')}</td>
@@ -1945,7 +1947,7 @@ function renderInactiveTable(){
     const hourLabel = formatHourLabel(c.avgHour);
     return `
     <tr>
-      <td>${c.name}</td>
+      <td>${esc(c.name)}</td>
       <td>${formatPhoneDisplay(c.phone)}</td>
       <td>${new Date(c.lastOrder).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})}</td>
       <td>${c.daysSince} dias</td>
@@ -2064,7 +2066,7 @@ function renderBulkCampaignStep(){
     <div class="roleta-progress" style="margin-bottom:16px;"><div class="roleta-progress-fill" style="width:${pct}%;"></div></div>
     <div class="field">
       <label>Enviando para</label>
-      <div style="font-size:14px;color:var(--cream);font-weight:600;">${c.name} — ${formatPhoneDisplay(c.phone)}</div>
+      <div style="font-size:14px;color:var(--cream);font-weight:600;">${esc(c.name)} — ${formatPhoneDisplay(c.phone)}</div>
     </div>
     <div class="field">
       <label>Mensagem</label>
@@ -2197,7 +2199,7 @@ function renderTopCustomers(){
   el.innerHTML = top.map((c,i)=>`
     <div class="rank-row clickable" data-top-idx="${i}">
       <div class="rank-pos">${i+1}</div>
-      <div class="rank-name">${TIER_EMOJI[c.tier]} ${c.name}<div class="rank-sub">${c.count} pedidos</div></div>
+      <div class="rank-name">${TIER_EMOJI[c.tier]} ${esc(c.name)}<div class="rank-sub">${c.count} pedidos</div></div>
       <div class="rank-value">R$ ${c.totalSpent.toFixed(2).replace('.',',')}</div>
     </div>
   `).join("");
