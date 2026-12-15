@@ -1089,19 +1089,31 @@ document.getElementById("save-messages-btn").onclick = async ()=>{
   showToast("Mensagens salvas!");
 };
 
-function renderHoursForm(hours){
-  const wrap = document.getElementById("hours-form");
-  wrap.innerHTML = DAY_KEYS.map(([key,label])=>{
-    const d = hours[key] || {open:"10:00",close:"22:00",closed:false};
+// settings.hours: mon..sun = delivery; hours.balcao.mon..sun = balcão; hours.feriados = ["AAAA-MM-DD" | {data, motivo}]
+// (o mesmo formato é lido pelo cardápio, pelo CRM e pelo robô do WhatsApp)
+function hoursRowsHTML(channel, src){
+  return DAY_KEYS.map(([key,label])=>{
+    const d = (src && src[key]) || {open:"13:00",close:"23:00",closed:false};
     return `
-      <div class="hours-grid" data-day="${key}">
+      <div class="hours-grid" data-ch="${channel}" data-day="${key}">
         <div class="day-label">${label}</div>
         <div><label>Abre</label><input type="time" class="h-open" value="${d.open}" ${d.closed ? "disabled":""}></div>
         <div><label>Fecha</label><input type="time" class="h-close" value="${d.close}" ${d.closed ? "disabled":""}></div>
         <label class="checkbox-row"><input type="checkbox" class="h-closed" ${d.closed ? "checked":""}> Fechado</label>
-      </div>
-    `;
-  }).join("") + `<button class="btn btn-gold" id="save-hours-btn" style="margin-top:6px;">Salvar horário</button>`;
+      </div>`;
+  }).join("");
+}
+
+function renderHoursForm(hours){
+  const wrap = document.getElementById("hours-form");
+  const feriados = (hours.feriados || []).map(f=> typeof f === "string" ? f : `${f.data}${f.motivo ? " " + f.motivo : ""}`).join("\n");
+  wrap.innerHTML = `
+    <h3 style="margin:4px 0 10px;font-size:14px;">Delivery</h3>${hoursRowsHTML("delivery", hours)}
+    <h3 style="margin:18px 0 10px;font-size:14px;">Balcão (retirada)</h3>${hoursRowsHTML("balcao", hours.balcao || hours)}
+    <h3 style="margin:18px 0 6px;font-size:14px;">Feriados e dias sem abrir</h3>
+    <p style="font-size:12px;opacity:.7;margin:0 0 6px;">Um por linha: data AAAA-MM-DD e, se quiser, o motivo. Ex.: 2026-12-25 Natal</p>
+    <textarea id="h-feriados" rows="3" style="width:100%;">${feriados}</textarea>
+    <button class="btn btn-gold" id="save-hours-btn" style="margin-top:10px;">Salvar horário</button>`;
 
   wrap.querySelectorAll(".h-closed").forEach(cb=>{
     cb.onchange = ()=>{
@@ -1115,17 +1127,26 @@ function renderHoursForm(hours){
 }
 
 async function saveHours(){
-  const hours = {};
+  const hours = { ...((currentSettings && currentSettings.hours) || {}), balcao: {} };
   document.querySelectorAll("#hours-form .hours-grid").forEach(row=>{
     const key = row.dataset.day;
-    hours[key] = {
-      open: row.querySelector(".h-open").value || "10:00",
-      close: row.querySelector(".h-close").value || "22:00",
+    const v = {
+      open: row.querySelector(".h-open").value || "13:00",
+      close: row.querySelector(".h-close").value || "23:00",
       closed: row.querySelector(".h-closed").checked
     };
+    if(row.dataset.ch === "balcao") hours.balcao[key] = v; else hours[key] = v;
   });
+  const bad = [];
+  hours.feriados = document.getElementById("h-feriados").value.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m = l.match(/^(\d{4}-\d{2}-\d{2})\s*(.*)$/);
+    if(!m){ bad.push(l); return null; }
+    return m[2] ? {data:m[1], motivo:m[2]} : m[1];
+  }).filter(Boolean);
+  if(bad.length){ showToast("Data inválida: " + bad[0] + " (use AAAA-MM-DD)"); return; }
   const { error } = await window.sb.from("settings").update({ hours }).eq("id", true);
   if(error){ showToast("Erro ao salvar horário: " + error.message); return; }
+  currentSettings = { ...currentSettings, hours };
   showToast("Horário salvo!");
 }
 

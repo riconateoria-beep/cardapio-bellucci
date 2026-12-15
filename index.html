@@ -271,6 +271,7 @@
     background:rgba(201,162,74,.14);border:1px solid var(--gold);border-radius:14px;color:var(--cream);
     padding:12px 14px;font-family:'Poppins',sans-serif;font-size:13px;line-height:1.4;
   }
+  #cart-bar .checkout:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.4);}
   .search-combo span{float:right;color:var(--gold-light);font-weight:600;margin-left:8px;}
 
   /* ---------- card: indisponível agora e toque pra detalhes ---------- */
@@ -1168,6 +1169,43 @@ function parseProductDesc(desc){
   return {facts, text: text.join(" ")};
 }
 
+// nome que vai pro pedido sempre com a família: "Picolé Clássico · Coco",
+// "Sorvete Tailandês Especial · Oreo" (o mesmo sabor existe em várias famílias)
+const FAMILY_CATS = /^(sorvete|picole|acai|pizza|cachorro)/;
+function soldName(p){
+  const cat = CATEGORIES.find(c=>c.id===p.cat);
+  if(!cat || !FAMILY_CATS.test(p.cat)) return p.name;
+  const n = normalizeText(p.name), first = normalizeText(cat.name).split(/\s+/)[0];
+  return n.includes(first) ? p.name : `${cat.name} · ${p.name}`;
+}
+
+// celular brasileiro: DDD válido + 9 + 8 dígitos, sem número de mentira (9 0000-0000, 9 9999-9999...)
+function validBrazilMobile(digits){
+  const d = String(digits).replace(/\D/g,"").replace(/^55(?=\d{11}$)/, "");
+  if(!/^[1-9][1-9]9\d{8}$/.test(d)) return false;
+  return !/^9(\d)\1{7}$/.test(d.slice(2)) && !/^9?(12345678|87654321)$/.test(d.slice(2));
+}
+
+// assinatura do pedido (telefone + itens + total): o mesmo pedido em até 30 min é tratado como repetição
+const ORDER_SIGS_KEY = "bellucci_order_sigs";
+function orderSignature(phoneDigits, total){
+  const items = cart.map(l=>`${l.id}|${l.qty}|${l.note||""}`).sort().join(";");
+  return `${phoneDigits}#${Number(total).toFixed(2)}#${items}`;
+}
+function recentSameOrder(sig){
+  try{
+    const list = JSON.parse(localStorage.getItem(ORDER_SIGS_KEY) || "[]");
+    return list.find(x=>x.sig===sig && Date.now()-x.at < 30*60*1000) || null;
+  }catch(e){ return null; }
+}
+function rememberOrder(sig){
+  try{
+    const list = JSON.parse(localStorage.getItem(ORDER_SIGS_KEY) || "[]").filter(x=>Date.now()-x.at < 24*3600*1000);
+    list.push({sig, at: Date.now()});
+    localStorage.setItem(ORDER_SIGS_KEY, JSON.stringify(list.slice(-20)));
+  }catch(e){}
+}
+
 function escapeHTML(s){
   return String(s == null ? "" : s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -1821,7 +1859,7 @@ function confirmCombo(goToCheckout){
 
   const itemLines = Object.entries(comboSelection).map(([id,qty])=>{
     const p = PRODUCTS.find(pp=>pp.id===id);
-    return `${qty}x ${p.name}`;
+    return `${qty}x ${soldName(p)}`;
   });
   const totalItems = Object.values(comboSelection).reduce((a,b)=>a+b,0);
 
@@ -1889,7 +1927,7 @@ function addSimple(product){
   if(!isProductAvailableNow(product)) return;
   const line = findSimpleLine(product.id);
   if(line) line.qty++;
-  else cart.push({key:product.id, id:product.id, name:product.name, unitPrice:effectivePrice(product), qty:1, note:null});
+  else cart.push({key:product.id, id:product.id, name:soldName(product), unitPrice:effectivePrice(product), qty:1, note:null});
   trackEvent('add_to_cart', {currency:"BRL", value:effectivePrice(product), items:[{item_id:product.id, item_name:product.name, item_category:product.cat, price:effectivePrice(product), quantity:1}]});
   updateCartBar();
 }
@@ -2014,7 +2052,7 @@ document.getElementById("cart-info").addEventListener("click", ()=>{
 
 document.getElementById("checkout-btn").addEventListener("click", ()=>{
   const {count} = cartTotals();
-  if(!count) return;
+  if(!count || !computeStoreOpenNow()) return;
   openCheckoutModal();
 });
 
@@ -2138,7 +2176,7 @@ function openProductDetail(product){
     const note = cleanNote(document.getElementById("pd-note").value);
     if(note){
       cartLineCounter++;
-      cart.push({key:product.id+"_c"+cartLineCounter, id:product.id, name:product.name, unitPrice:effectivePrice(product), qty, note:`Obs: ${note}`});
+      cart.push({key:product.id+"_c"+cartLineCounter, id:product.id, name:soldName(product), unitPrice:effectivePrice(product), qty, note:`Obs: ${note}`});
       trackEvent('add_to_cart', {currency:"BRL", value:effectivePrice(product)*qty, items:[{item_id:product.id, item_name:product.name, item_category:product.cat, price:effectivePrice(product), quantity:qty}]});
       updateCartBar();
     } else {
@@ -2299,7 +2337,8 @@ let checkoutMode = "entrega"; // "entrega" | "retirada"
 
 function openCheckoutModal(){
   checkoutPayment = null;
-  checkoutMode = "entrega";
+  // abre na opção que está funcionando agora (delivery 13h–23h, balcão 19h–23h)
+  checkoutMode = channelOpenNow("delivery") || !channelOpenNow("balcao") ? "entrega" : "retirada";
   appliedCoupon = null;
   checkoutRoletaPrize = getStoredRoletaPrize();
   roletaSpinning = false;
@@ -2373,12 +2412,12 @@ function buildCheckoutHTML(){
       <button class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
       <div class="modal-title">Finalizar Pedido</div>
       <div class="modal-sub">Preencha seus dados para enviarmos o pedido certinho pelo WhatsApp.</div>
-      ${computeStoreOpenNow() ? '' : (()=>{ const next = nextOpeningText(); return `<div class="ck-closed">🔒 <b>Estamos fechados agora${next ? ` — abrimos ${next}` : ""}.</b><br>Seu pedido fica agendado e é preparado assim que abrirmos. Confirmamos tudo pelo WhatsApp.</div>`; })()}
+      <div id="ck-closed-wrap"></div>
 
       <div class="form-group">
         <label>Como você quer receber?</label>
         <div class="payment-options" id="mode-options">
-          <div class="payment-opt mode-opt selected" data-mode="entrega">🛵 Entrega</div>
+          <div class="payment-opt mode-opt" data-mode="entrega">🛵 Entrega</div>
           <div class="payment-opt mode-opt" data-mode="retirada">🏪 Retirar no balcão</div>
         </div>
         <div class="ck-info" id="mode-info"></div>
@@ -2415,7 +2454,7 @@ function buildCheckoutHTML(){
       <div class="form-group">
         <label>WhatsApp</label>
         <input type="tel" id="ck-phone" inputmode="numeric" placeholder="(13) 99999-9999">
-        <div class="field-error" id="ck-phone-error">Informe um WhatsApp válido</div>
+        <div class="field-error" id="ck-phone-error">Informe um celular com DDD, ex: (13) 99999-9999</div>
       </div>
 
       <div id="address-fields">
@@ -2463,10 +2502,25 @@ function feeRowHTML(deliveryFee){
   return `<span>Taxa de entrega (${DELIVERY_AREA})</span><span>${deliveryFee>0 ? brl(deliveryFee) : 'Grátis'}</span>`;
 }
 
+const modeChannel = m=> m === "retirada" ? "balcao" : "delivery";
+
 function renderModeInfo(){
   const el = document.getElementById("mode-info");
   if(!el) return;
   const fee = Number(SETTINGS.delivery_fee || 0);
+  // cada opção só fica disponível no horário do seu canal
+  document.querySelectorAll("#mode-options .mode-opt").forEach(o=>{
+    const ok = channelOpenNow(modeChannel(o.dataset.mode));
+    o.classList.toggle("selected", o.dataset.mode===checkoutMode);
+    o.style.opacity = ok ? "" : ".45";
+    o.title = ok ? "" : `Abre ${nextOpeningText(modeChannel(o.dataset.mode)) || "em breve"}`;
+  });
+  const wrap = document.getElementById("ck-closed-wrap");
+  if(wrap){
+    const ok = channelOpenNow(modeChannel(checkoutMode));
+    const next = nextOpeningText(modeChannel(checkoutMode));
+    wrap.innerHTML = ok ? "" : `<div class="ck-closed">🔒 <b>${checkoutMode === "retirada" ? "Balcão fechado agora" : "Delivery fechado agora"}${next ? ` — abre ${next}` : ""}.</b> Escolha a outra opção ou volte nesse horário.</div>`;
+  }
   el.innerHTML = checkoutMode === "retirada"
     ? `Retire em <b>${escapeHTML(SETTINGS.address)}</b>. Sem taxa. Avisamos no WhatsApp quando o pedido estiver pronto.`
     : `Entregamos só em <b>${DELIVERY_AREA}</b> · taxa <b>${fee>0 ? brl(fee) : "grátis"}</b> · tempo estimado <b>${escapeHTML(deliveryTimeText())}</b>.`;
@@ -2529,7 +2583,6 @@ function renderCheckoutSummary(){
 
 function setCheckoutMode(mode){
   checkoutMode = mode === "retirada" ? "retirada" : "entrega";
-  document.querySelectorAll("#mode-options .mode-opt").forEach(o=>o.classList.toggle("selected", o.dataset.mode===checkoutMode));
   renderCheckoutSummary();
 }
 
@@ -2597,10 +2650,6 @@ async function insertOrderRecord({name, phone, address, payment, troco, total}){
 function buildWhatsAppMessage({name, phone, mode, address, bairro, obs, troco, open}){
   const {discount, total, deliveryFee} = checkoutTotals();
   const lines = ["Olá, Bellucci! Quero fazer o seguinte pedido:", ""];
-  if(!open){
-    const next = nextOpeningText();
-    lines.push(`(Pedido agendado: enviado com a loja fechada${next ? `, para quando abrir ${next}` : ""})`, "");
-  }
   cart.forEach(l=>{
     lines.push(`- ${l.qty}x ${l.name} — ${brl(l.unitPrice*l.qty)}`);
     if(l.note) lines.push(`   ${l.note}`);
@@ -2637,8 +2686,9 @@ async function submitCheckout(){
   let valid = true;
   document.getElementById("ck-name-error").classList.toggle("show", !name);
   if(!name) valid = false;
-  document.getElementById("ck-phone-error").classList.toggle("show", phoneDigits.length < 10);
-  if(phoneDigits.length < 10) valid = false;
+  const phoneOk = validBrazilMobile(phoneDigits);
+  document.getElementById("ck-phone-error").classList.toggle("show", !phoneOk);
+  if(!phoneOk) valid = false;
   document.getElementById("ck-address-error").classList.toggle("show", delivery && !address);
   if(delivery && !address) valid = false;
   document.getElementById("ck-bairro-error").classList.toggle("show", delivery && !bairro);
@@ -2651,8 +2701,23 @@ async function submitCheckout(){
     return;
   }
 
-  const open = computeStoreOpenNow();
+  // não grava pedido com o canal escolhido fechado (terça, feriado, pausa, fora do horário)
+  if(!channelOpenNow(modeChannel(checkoutMode))){
+    renderModeInfo();
+    document.getElementById("ck-closed-wrap").scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  const open = true;
   const {total} = checkoutTotals();
+
+  // mesmo pedido (mesmo WhatsApp, itens e total) já enviado há pouco: não grava de novo sem o cliente confirmar
+  const sig = orderSignature(phoneDigits, total);
+  const prev = recentSameOrder(sig);
+  if(prev && !confirm(`Você já enviou este mesmo pedido às ${new Date(prev.at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.\n\nOK = é um pedido NOVO (quero receber dois)\nCancelar = só abrir o WhatsApp de novo`)){
+    const last = readLastOrder();
+    if(last) window.open(last.waUrl, "_blank");
+    return;
+  }
   const text = buildWhatsAppMessage({name, phone, mode: checkoutMode, address, bairro, obs, troco, open});
   const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
@@ -2673,8 +2738,9 @@ async function submitCheckout(){
 
   // endereço/observação vão no campo address do pedido (o painel mostra esse campo)
   const addressField = (delivery ? `${address} — ${bairro}, ${DELIVERY_AREA}` : "RETIRADA NO BALCÃO")
-    + (obs ? ` | Obs: ${obs}` : "") + (open ? "" : " | AGENDADO (loja fechada)");
+    + (obs ? ` | Obs: ${obs}` : "");
   await insertOrderRecord({name, phone: phoneDigits, address: addressField, payment: checkoutPayment, troco, total});
+  rememberOrder(sig);
   if(appliedCoupon){
     try{ await window.sb.rpc('redeem_coupon', {p_code: appliedCoupon.code}); }catch(e){}
   }
@@ -2878,68 +2944,83 @@ async function boot(){
 }
 
 /* ===================== APPLY SETTINGS (horário, whatsapp, endereço) ===================== */
-function computeStoreOpenNow(){
-  if(SETTINGS.store_open_override === true) return true;
-  if(SETTINGS.store_open_override === false) return false;
-  if(!SETTINGS.hours) return true;
-
-  const now = new Date();
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
-  }).formatToParts(now);
-  const weekdayShort = parts.find(p=>p.type==="weekday").value.toLowerCase().slice(0,3);
-  const hh = parts.find(p=>p.type==="hour").value;
-  const mm = parts.find(p=>p.type==="minute").value;
-  const nowMinutes = Number(hh)*60 + Number(mm);
-
-  const today = SETTINGS.hours[weekdayShort];
-  if(!today || today.closed) return false;
-
-  const [openH, openM] = today.open.split(":").map(Number);
-  const [closeH, closeM] = today.close.split(":").map(Number);
-  const openMinutes = openH*60 + openM;
-  const closeMinutes = closeH*60 + closeM;
-
-  if(closeMinutes <= openMinutes){
-    return nowMinutes >= openMinutes || nowMinutes < closeMinutes;
-  }
-  return nowMinutes >= openMinutes && nowMinutes < closeMinutes;
-}
-
+// Horário por canal, vindo de settings.hours (o mesmo que o CRM e o robô usam):
+//   hours.mon..sun          -> delivery
+//   hours.balcao.mon..sun   -> balcão físico (retirada)
+//   hours.feriados          -> ["2026-12-25", ...] ou [{data:"2026-12-25", motivo:"Natal"}]: tudo fechado
+//   store_open_override     -> false = pausa manual (tudo fechado), true = forçar aberto
 const WEEK_KEYS = ["sun","mon","tue","wed","thu","fri","sat"];
 const WEEK_NAMES = {sun:"domingo",mon:"segunda",tue:"terça",wed:"quarta",thu:"quinta",fri:"sexta",sat:"sábado"};
 const WEEK_SHORT = {sun:"Dom",mon:"Seg",tue:"Ter",wed:"Qua",thu:"Qui",fri:"Sex",sat:"Sáb"};
 
-// dia da semana (0=domingo) e minutos de agora no horário de Brasília
-function nowSaoPaulo(){
+// dia da semana (0=domingo), minutos e data (AAAA-MM-DD) de agora + offset de dias, no horário de Brasília
+function nowSaoPaulo(offsetDays){
+  const d = new Date(Date.now() + (offsetDays||0)*864e5);
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
-  }).formatToParts(new Date());
-  const wd = parts.find(p=>p.type==="weekday").value.toLowerCase().slice(0,3);
-  return { day: WEEK_KEYS.indexOf(wd), minutes: (Number(parts.find(p=>p.type==="hour").value)%24)*60 + Number(parts.find(p=>p.type==="minute").value) };
+    timeZone: "America/Sao_Paulo", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
+  }).formatToParts(d);
+  const get = t=> parts.find(p=>p.type===t).value;
+  return {
+    day: WEEK_KEYS.indexOf(get("weekday").toLowerCase().slice(0,3)),
+    minutes: (Number(get("hour"))%24)*60 + Number(get("minute")),
+    date: `${get("year")}-${get("month")}-${get("day")}`
+  };
 }
 
-// "hoje às 13h", "amanhã (segunda) às 13h" ou "quarta às 13h"; null se não houver horário
-function nextOpeningText(){
-  if(!SETTINGS.hours || SETTINGS.store_open_override === false) return null;
-  const {day, minutes} = nowSaoPaulo();
-  for(let i=0;i<8;i++){
-    const key = WEEK_KEYS[(day+i)%7];
-    const h = SETTINGS.hours[key];
-    if(!h || h.closed) continue;
+function holidayOn(date){
+  const list = (SETTINGS.hours && SETTINGS.hours.feriados) || [];
+  return list.find(f=> (typeof f === "string" ? f : f && f.data) === date) || null;
+}
+
+function channelHours(channel){
+  if(!SETTINGS.hours) return null;
+  return channel === "balcao" ? (SETTINGS.hours.balcao || SETTINGS.hours) : SETTINGS.hours;
+}
+
+function channelOpenNow(channel){
+  if(SETTINGS.store_open_override === true) return true;
+  if(SETTINGS.store_open_override === false) return false;
+  const hours = channelHours(channel);
+  if(!hours) return true;
+  const now = nowSaoPaulo();
+  if(holidayOn(now.date)) return false;
+  const today = hours[WEEK_KEYS[now.day]];
+  if(!today || today.closed) return false;
+  const [oh, om] = today.open.split(":").map(Number);
+  const [ch, cm] = today.close.split(":").map(Number);
+  const o = oh*60+om, c = ch*60+cm;
+  return c <= o ? (now.minutes >= o || now.minutes < c) : (now.minutes >= o && now.minutes < c);
+}
+
+// a loja está "aberta" no site se algum canal estiver aberto
+function computeStoreOpenNow(){
+  return channelOpenNow("delivery") || channelOpenNow("balcao");
+}
+
+// "hoje às 13h", "amanhã (quarta) às 13h" ou "quinta às 13h"; null se pausado ou sem horário
+function nextOpeningText(channel){
+  if(SETTINGS.store_open_override === false) return null;
+  const hours = channelHours(channel || "delivery");
+  if(!hours) return null;
+  for(let i=0;i<15;i++){
+    const t = nowSaoPaulo(i);
+    const key = WEEK_KEYS[t.day];
+    const h = hours[key];
+    if(!h || h.closed || holidayOn(t.date)) continue;
     const [oh, om] = h.open.split(":").map(Number);
-    if(i===0 && minutes >= oh*60+om) continue;
+    if(i===0 && t.minutes >= oh*60+om) continue;
     const when = i===0 ? "hoje" : i===1 ? `amanhã (${WEEK_NAMES[key]})` : WEEK_NAMES[key];
     return `${when} às ${fmtHour(h.open)}`;
   }
   return null;
 }
 
-// agrupa dias seguidos com o mesmo horário: "Seg a Sáb: 13h às 23h", "Dom: fechado"
-function hoursLines(){
-  if(!SETTINGS.hours) return [];
+// agrupa dias seguidos com o mesmo horário: "Seg: 13h às 23h", "Ter: fechado", "Qua a Dom: 13h às 23h"
+function hoursLines(channel){
+  const hours = channelHours(channel || "delivery");
+  if(!hours) return [];
   const order = ["mon","tue","wed","thu","fri","sat","sun"];
-  const label = k=>{ const h = SETTINGS.hours[k]; return !h || h.closed ? "fechado" : `${fmtHour(h.open)} às ${fmtHour(h.close)}`; };
+  const label = k=>{ const h = hours[k]; return !h || h.closed ? "fechado" : `${fmtHour(h.open)} às ${fmtHour(h.close)}`; };
   const groups = [];
   order.forEach(k=>{
     const last = groups[groups.length-1];
@@ -2947,6 +3028,13 @@ function hoursLines(){
     else groups.push({from:k, to:k, text:label(k)});
   });
   return groups.map(g=>`${WEEK_SHORT[g.from]}${g.to!==g.from ? ` a ${WEEK_SHORT[g.to]}` : ""}: ${g.text}`);
+}
+
+function closedReason(){
+  if(SETTINGS.store_open_override === false) return "Estamos em pausa agora";
+  const h = holidayOn(nowSaoPaulo().date);
+  if(h) return `Fechado hoje${typeof h === "object" && h.motivo ? ` (${h.motivo})` : " (feriado)"}`;
+  return "Estamos fechados agora";
 }
 
 function brl(v){ return `R$ ${Number(v).toFixed(2).replace('.',',')}`; }
@@ -2976,24 +3064,30 @@ function applySettingsToDOM(){
   if(statMinOrder) statMinOrder.textContent = SETTINGS.min_order > 0 ? brl(SETTINGS.min_order) : "Sem mínimo";
 
   const open = computeStoreOpenNow();
-  const next = open ? null : nextOpeningText();
-  const lines = hoursLines();
+  const deliveryOpen = channelOpenNow("delivery"), balcaoOpen = channelOpenNow("balcao");
+  const next = open ? null : nextOpeningText("delivery");
+  const lines = hoursLines("delivery");
+  const balcaoLines = hoursLines("balcao");
+  const sameHours = lines.join() === balcaoLines.join();
   const infoEl = document.getElementById("store-info");
   if(infoEl){
     infoEl.innerHTML = open
       ? `<div class="store-info-box">
-           <span>🟢 <b>Aberto agora</b></span>
-           <span>${lines.map(escapeHTML).join(" · ")}</span>
+           <span>🟢 <b>Aberto agora</b>${deliveryOpen && !balcaoOpen ? " (delivery)" : !deliveryOpen && balcaoOpen ? " (só balcão)" : ""}</span>
            <span>🛵 Delivery em ${DELIVERY_AREA}: <b>${feeText}</b> · ${deliveryTimeText()}</span>
+           ${!balcaoOpen ? `<span>🏪 Balcão abre ${escapeHTML(nextOpeningText("balcao") || "")}</span>` : ""}
          </div>`
       : `<div class="store-info-box closed">
-           <span class="closed-title">🔒 Estamos fechados agora${next ? ` — abrimos ${next}` : ""}</span>
-           <span class="closed-sub">Você pode montar e enviar o pedido: ele fica agendado e é preparado assim que abrirmos.</span>
-           <span class="closed-sub">${lines.map(escapeHTML).join(" · ")}</span>
+           <span class="closed-title">🔒 ${escapeHTML(closedReason())}${next ? ` — abrimos ${next}` : ""}</span>
+           <span class="closed-sub">Pode olhar o cardápio e montar a sacola; o envio do pedido libera quando abrirmos.</span>
+           <span class="closed-sub">Delivery: ${lines.map(escapeHTML).join(" · ")}</span>
          </div>`;
   }
   const checkoutBtn = document.getElementById("checkout-btn");
-  if(checkoutBtn) checkoutBtn.textContent = open ? "Finalizar no WhatsApp →" : "Agendar pedido →";
+  if(checkoutBtn){
+    checkoutBtn.disabled = !open;
+    checkoutBtn.textContent = open ? "Finalizar no WhatsApp →" : `Fechado${next ? ` · abre ${next}` : ""}`;
+  }
   const statusEl = document.getElementById("store-status");
   if(statusEl){
     statusEl.classList.add("show");
@@ -3004,7 +3098,9 @@ function applySettingsToDOM(){
   const hoursEl = document.getElementById("footer-hours");
   if(hoursEl && SETTINGS.hours){
     const hotdog = TIME_RESTRICTED[0] ? `<p>Cachorro-quente a partir das ${fmtHour(TIME_RESTRICTED[0].from)}</p>` : "";
-    hoursEl.innerHTML = `<p><b>Balcão e delivery</b> (mesmo horário)</p>${lines.map(l=>`<p>${escapeHTML(l)}</p>`).join("")}${hotdog}`;
+    hoursEl.innerHTML = sameHours
+      ? `<p><b>Balcão e delivery</b></p>${lines.map(l=>`<p>${escapeHTML(l)}</p>`).join("")}${hotdog}`
+      : `<p><b>Delivery</b></p>${lines.map(l=>`<p>${escapeHTML(l)}</p>`).join("")}<p style="margin-top:8px;"><b>Balcão</b></p>${balcaoLines.map(l=>`<p>${escapeHTML(l)}</p>`).join("")}${hotdog}`;
   }
 }
 
