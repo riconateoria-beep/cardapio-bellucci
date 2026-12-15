@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bellucci | Açaí, Pizza no Cone & Sorvete Tailandês</title>
+<title>Bellucci | Açaí, Sorvete Tailandês, Picolé & Cachorro-quente</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -251,6 +251,64 @@
     padding:14px;border:1px dashed rgba(201,162,74,.3);border-radius:12px;
   }
   .combo-discount-row{color:var(--gold-light);font-weight:600;}
+
+  /* ---------- info da loja (horário, entrega, fechado) ---------- */
+  .store-info{position:relative;z-index:2;max-width:880px;margin:22px auto 0;padding:0 6%;}
+  .store-info-box{
+    display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center;
+    background:rgba(33,59,44,.55);border:1px solid rgba(201,162,74,.25);border-radius:16px;
+    padding:12px 16px;font-size:13px;color:var(--cream);text-align:center;
+  }
+  .store-info-box b{color:var(--gold-light);font-weight:600;}
+  .store-info-box.closed{background:rgba(120,40,30,.35);border-color:rgba(232,140,106,.55);flex-direction:column;gap:4px;}
+  .store-info-box.closed .closed-title{font-size:15px;font-weight:600;color:#ffb59a;}
+  .store-info-box.closed .closed-sub{font-size:12.5px;color:rgba(244,236,218,.8);}
+  .footer-hours p{margin:2px 0;}
+
+  /* ---------- busca: atalho pro combo ---------- */
+  .search-combo{
+    display:none;width:100%;max-width:640px;margin:10px auto 0;text-align:left;cursor:pointer;
+    background:rgba(201,162,74,.14);border:1px solid var(--gold);border-radius:14px;color:var(--cream);
+    padding:12px 14px;font-family:'Poppins',sans-serif;font-size:13px;line-height:1.4;
+  }
+  .search-combo span{float:right;color:var(--gold-light);font-weight:600;margin-left:8px;}
+
+  /* ---------- card: indisponível agora e toque pra detalhes ---------- */
+  .card{cursor:pointer;}
+  .card.unavailable .card-media, .card.unavailable h3{opacity:.55;}
+  .avail-tag{font-size:11px;color:#e8c56a;border:1px solid rgba(232,197,106,.4);border-radius:20px;padding:5px 9px;white-space:nowrap;}
+
+  /* ---------- detalhe do produto ---------- */
+  .pd-media{
+    position:relative;height:210px;margin:-4px 0 16px;border-radius:14px;overflow:hidden;
+    background:linear-gradient(160deg,rgba(60,95,69,.35),rgba(12,15,13,.7));
+    display:flex;align-items:center;justify-content:center;font-size:64px;
+  }
+  .pd-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .pd-cat{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);}
+  .pd-price{font-size:20px;font-weight:600;color:var(--gold-light);margin:6px 0 10px;}
+  .pd-desc{font-size:13.5px;color:rgba(244,236,218,.8);line-height:1.55;margin-bottom:10px;}
+  .pd-facts{margin:8px 0 4px;font-size:13px;}
+  .pd-facts div{display:flex;gap:8px;padding:7px 0;border-top:1px solid rgba(201,162,74,.12);}
+  .pd-facts dt{min-width:96px;color:var(--gold-light);font-weight:500;}
+  .pd-facts dd{margin:0;color:rgba(244,236,218,.85);}
+  .pd-avail{font-size:13px;color:#e8c56a;margin:6px 0;}
+  .pd-qty{display:flex;align-items:center;gap:14px;margin:14px 0 4px;}
+  .pd-qty button{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold-light);font-size:20px;cursor:pointer;}
+  .pd-qty span{min-width:20px;text-align:center;font-size:16px;color:var(--cream);}
+  .field-hint{font-size:11.5px;color:rgba(244,236,218,.5);margin-top:5px;}
+
+  /* ---------- checkout: entrega x retirada, pix ---------- */
+  .ck-info{font-size:12.5px;color:rgba(244,236,218,.75);background:rgba(0,0,0,.25);border-radius:10px;padding:10px 12px;margin-top:8px;line-height:1.5;}
+  .ck-info b{color:var(--gold-light);}
+  .ck-closed{background:rgba(120,40,30,.35);border:1px solid rgba(232,140,106,.55);border-radius:12px;padding:12px 14px;margin:4px 0 14px;font-size:13px;color:var(--cream);line-height:1.5;}
+  .ck-closed b{color:#ffb59a;}
+  .pix-box{margin-top:10px;background:rgba(0,0,0,.25);border:1px dashed rgba(201,162,74,.5);border-radius:12px;padding:12px;font-size:12.5px;color:rgba(244,236,218,.8);line-height:1.5;}
+  .pix-key{display:flex;gap:8px;align-items:center;margin:8px 0 6px;}
+  .pix-key code{flex:1;min-width:0;overflow-wrap:anywhere;background:rgba(0,0,0,.35);border-radius:8px;padding:9px 10px;color:var(--cream);font-size:13.5px;}
+  .pix-key button{background:var(--gold);color:var(--black);border:none;border-radius:8px;padding:9px 12px;font-weight:600;font-size:12.5px;cursor:pointer;}
+  .sent-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+  .sent-actions .btn{justify-content:center;padding:14px;border-radius:40px;font-weight:600;font-size:14px;cursor:pointer;}
 
   .combo-savings-bar{
     position:sticky;top:0;z-index:5;
@@ -922,13 +980,15 @@
     <div class="fallback" style="display:none;">Be</div>
   </div>
   <h1 class="hero-el">Bellucci</h1>
-  <p class="tag hero-el">Açaí · Pizza no Cone · Sorvete Tailandês · Picolé Artesanal</p>
+  <p class="tag hero-el">Açaí · Sorvete Tailandês · Picolé Artesanal · Cachorro-quente</p>
   <div class="cta-row hero-el">
     <a href="#acai" class="btn btn-primary">Ver Cardápio ↓</a>
     <a href="https://wa.me/5513955422475" target="_blank" rel="noopener" class="btn btn-outline" data-wa-link>Falar no WhatsApp</a>
   </div>
   <div class="scroll-hint"><span></span></div>
 </section>
+
+<div id="store-info" class="store-info"></div>
 
 <section class="combo-banner reveal">
   <div class="combo-banner-inner">
@@ -942,9 +1002,10 @@
 <div id="search-bar">
   <div class="search-inner">
     <span class="search-icon">🔍</span>
-    <input type="text" id="search-input" placeholder="Buscar no cardápio... (ex: açaí, pizza, oreo)">
+    <input type="text" id="search-input" placeholder="Buscar no cardápio... (ex: açaí, oreo, combo)">
     <button id="search-clear" aria-label="Limpar busca">✕</button>
   </div>
+  <button type="button" id="search-combo" class="search-combo">🎉 <b>Monte seu combo</b> — escolha 2 ou mais itens e ganhe até 10% de desconto <span>Montar →</span></button>
   <div id="search-empty">Nenhum item encontrado. Tente outro termo.</div>
 </div>
 
@@ -961,11 +1022,11 @@
       <h2>Feito para encantar</h2>
       <div class="line"></div>
     </div>
-    <p>Cada tigela de açaí, cada cone de pizza e cada sorvete tailandês é preparado na hora, com ingredientes selecionados e o mesmo cuidado que colocamos em nosso nome. Bellucci nasceu para ser diferente — do sabor à experiência de pedir.</p>
+    <p>Cada tigela de açaí, cada sorvete tailandês feito na chapa e cada picolé artesanal é preparado na hora, com ingredientes selecionados e o mesmo cuidado que colocamos em nosso nome. Bellucci nasceu para ser diferente — do sabor à experiência de pedir.</p>
     <div class="stats">
-      <div class="stat"><div class="num" id="stat-delivery">15-25min</div><div class="label">Entrega</div></div>
-      <div class="stat"><div class="num" id="stat-minorder">R$0</div><div class="label">Pedido mínimo</div></div>
-      <div class="stat"><div class="num" id="stat-flavors">50+</div><div class="label">Sabores</div></div>
+      <div class="stat"><div class="num" id="stat-delivery">…</div><div class="label">Tempo de entrega</div></div>
+      <div class="stat"><div class="num" id="stat-fee">…</div><div class="label">Taxa de entrega</div></div>
+      <div class="stat"><div class="num" id="stat-minorder">…</div><div class="label">Pedido mínimo</div></div>
     </div>
   </div>
 </section>
@@ -975,8 +1036,8 @@
     <div>
       <h4>Bellucci</h4>
       <p id="footer-address">Avenida Independência, 408 — Centro, Cananéia/SP</p>
-      <p id="footer-delivery">Entrega em 15–25min</p>
-      <p id="footer-hours"></p>
+      <p id="footer-delivery"></p>
+      <div id="footer-hours" class="footer-hours"></div>
     </div>
     <div>
       <h4>Contato</h4>
@@ -1020,6 +1081,11 @@ let SETTINGS = {
 };
 let WHATSAPP_NUMBER = SETTINGS.whatsapp_number;
 
+// entrega só na cidade; a taxa vem de SETTINGS.delivery_fee (admin)
+const DELIVERY_AREA = "Cananéia";
+// chave Pix mostrada no checkout (com botão de copiar). Vazia = "enviamos a chave no WhatsApp".
+const PIX_KEY = "";
+
 function mapDbProduct(row){
   return {
     id: row.id,
@@ -1054,12 +1120,64 @@ function nowMinutesSaoPaulo(){
   return hh*60 + mm;
 }
 
-function isProductAvailableNow(p){
+function productTimeRule(p){
   const catName = (CATEGORIES.find(c=>c.id===p.cat) || {}).name || "";
-  const rule = TIME_RESTRICTED.find(r=> r.match.test(p.name) || r.match.test(catName) || r.match.test(p.cat));
+  return TIME_RESTRICTED.find(r=> r.match.test(p.name) || r.match.test(catName) || r.match.test(p.cat)) || null;
+}
+
+function isProductAvailableNow(p){
+  const rule = productTimeRule(p);
   if(!rule) return true;
   const [h, m] = rule.from.split(":").map(Number);
   return nowMinutesSaoPaulo() >= h*60 + m;
+}
+
+// "19:00" -> "19h", "13:30" -> "13h30"
+function fmtHour(hhmm){
+  const [h, m] = String(hhmm).split(":");
+  return `${Number(h)}h${m && m !== "00" ? m : ""}`;
+}
+
+// texto do card/detalhe quando o item ainda não está liberado no horário
+function availabilityText(p){
+  const rule = productTimeRule(p);
+  return rule ? `Disponível a partir das ${fmtHour(rule.from)}` : "";
+}
+
+// descrição padrão por categoria, usada quando o produto não tem descrição própria
+const CATEGORY_BLURBS = [
+  { match: /^sorvete/, text: "Sorvete tailandês feito na hora, na chapa gelada, servido em rolinhos." },
+  { match: /^picole/,  text: "Picolé artesanal." },
+  { match: /^acai/,    text: "Açaí cremoso, montado do seu jeito." }
+];
+function categoryBlurb(catId){
+  const b = CATEGORY_BLURBS.find(x=>x.match.test(catId || ""));
+  return b ? b.text : "";
+}
+
+// a descrição do produto pode ter linhas "Rótulo: valor" (ex.: "Tamanho: 300ml",
+// "Ingredientes: ...", "Alergênicos: ..."). Elas viram uma ficha no detalhe;
+// o resto vira o texto corrido.
+function parseProductDesc(desc){
+  const facts = [], text = [];
+  String(desc || "").split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(line=>{
+    const m = line.match(/^([A-Za-zÀ-ÿ ]{3,20}):\s*(.+)$/);
+    if(m) facts.push({label: m[1].trim(), value: m[2].trim()});
+    else text.push(line);
+  });
+  return {facts, text: text.join(" ")};
+}
+
+function escapeHTML(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// texto curto do card: descrição própria (sem a ficha) ou a da categoria
+function cardShortDesc(p){
+  const {text, facts} = parseProductDesc(p.desc);
+  if(text) return text;
+  const size = facts.find(f=>/tamanho/i.test(f.label));
+  return size ? size.value : categoryBlurb(p.cat);
 }
 
 async function loadStoreData(){
@@ -1074,11 +1192,13 @@ async function loadStoreData(){
   if(settingsRes.error) throw settingsRes.error;
 
   CATEGORIES = catsRes.data.map(mapDbCategory);
-  PRODUCTS = prodsRes.data.map(mapDbProduct).filter(isProductAvailableNow);
+  // todos os produtos ativos aparecem; os de horário restrito (ex.: cachorro-quente)
+  // ficam visíveis com "disponível a partir das 19h", mas não entram no carrinho antes
+  PRODUCTS = prodsRes.data.map(mapDbProduct);
 
-  // remove do carrinho salvo itens que não estão disponíveis neste horário
+  // remove do carrinho salvo itens que saíram do cardápio ou não estão disponíveis neste horário
   const before = cart.length;
-  cart = cart.filter(l=> l.id==="combo-custom" || PRODUCTS.some(p=>p.id===l.id));
+  cart = cart.filter(l=> l.id==="combo-custom" || PRODUCTS.some(p=>p.id===l.id && isProductAvailableNow(p)));
   if(cart.length !== before) saveCart();
 
   if(settingsRes.data){
@@ -1211,7 +1331,7 @@ function couponDiscountAmount(coupon){
 function checkoutTotals(){
   const {total: subtotal} = cartTotals();
   const discount = appliedCoupon ? couponDiscountAmount(appliedCoupon) : 0;
-  const deliveryFee = Number(SETTINGS.delivery_fee || 0);
+  const deliveryFee = checkoutMode === "retirada" ? 0 : Number(SETTINGS.delivery_fee || 0);
   const total = Math.max(0, subtotal - discount) + deliveryFee;
   return {subtotal, discount, deliveryFee, total};
 }
@@ -1273,13 +1393,12 @@ function removeCoupon(){
 const ROLETA_MIN = 50;
 // weight = chance relativa (soma dá 100, então cada valor já é a % de chance).
 // prêmios mais baratos pra casa (refri, desconto) saem bem mais que os caros
-// (sorvete, fatia de pizza) — controla o custo real da promoção.
+// (sorvete) — controla o custo real da promoção.
 const ROLETA_PRIZES = [
   {label:"Não foi",      value:"Não foi dessa vez",                 code:null,          weight:50,  kind:"none"},
-  {label:"Picolé",       value:"Picolé Artesanal grátis",          code:"GIROPICOLE",  weight:20, kind:"freebie"},
+  {label:"Picolé",       value:"Picolé Artesanal grátis",          code:"GIROPICOLE",  weight:22.5, kind:"freebie"},
   {label:"Refri",        value:"Refrigerante grátis",              code:"GIROBEBIDA",  weight:20, kind:"freebie"},
   {label:"5% OFF",       value:"5% de desconto no pedido",         code:"GIRO5",       weight:5,  kind:"coupon", discountValue:5},
-  {label:"Pizza Cone",   value:"Fatia de Pizza no Cone grátis",    code:"GIROPIZZA",   weight:2.5,kind:"freebie"},
   {label:"Sorvete",      value:"Sorvete Tailandês grátis",         code:"GIROSORVETE", weight:2.5,kind:"freebie"}
 ];
 
@@ -1436,7 +1555,7 @@ function buildRoletaGateHTML(total){
 // remaining gap to ROLETA_MIN, so one click is enough to unlock the roleta
 function suggestGapProduct(missing){
   const candidates = PRODUCTS
-    .filter(p=>!p.customizable)
+    .filter(p=>!p.customizable && isProductAvailableNow(p))
     .map(p=>({p, price: effectivePrice(p)}));
   const covering = candidates.filter(x=>x.price >= missing - 0.001).sort((a,b)=>a.price-b.price);
   if(covering.length) return covering[0].p;
@@ -1548,7 +1667,7 @@ function comboTotals(){
 function buildComboHTML(){
   comboGroups = CATEGORIES
     .filter(c=>!COMBO_EXCLUDED_CATS.includes(c.id))
-    .map(c=>({cat:c, items: PRODUCTS.filter(p=>p.cat===c.id)}))
+    .map(c=>({cat:c, items: PRODUCTS.filter(p=>p.cat===c.id && isProductAvailableNow(p))}))
     .filter(g=>g.items.length);
   comboStepIndex = 0;
 
@@ -1739,6 +1858,10 @@ function findSimpleLine(productId){
 }
 
 function renderQtyControl(el, product){
+  if(!isProductAvailableNow(product)){
+    el.innerHTML = `<span class="avail-tag">${fmtHour(productTimeRule(product).from)} em diante</span>`;
+    return;
+  }
   if(product.customizable){
     const count = cart.filter(l=>l.id===product.id).length;
     el.innerHTML = `<button class="add-btn montar" aria-label="Montar açaí">${count>0 ? count : '+'}</button>`;
@@ -1763,6 +1886,7 @@ function renderQtyControl(el, product){
 }
 
 function addSimple(product){
+  if(!isProductAvailableNow(product)) return;
   const line = findSimpleLine(product.id);
   if(line) line.qty++;
   else cart.push({key:product.id, id:product.id, name:product.name, unitPrice:effectivePrice(product), qty:1, note:null});
@@ -1820,7 +1944,7 @@ function editCartLine(key){
   }
   const product = PRODUCTS.find(p=>p.id===line.id);
   if(product && product.customizable){
-    openAcaiModal(product, {free:line.free || [], extra:line.extra || []}, line.key);
+    openAcaiModal(product, {free:line.free || [], extra:line.extra || [], obs:line.obs || ""}, line.key);
   }
 }
 
@@ -1836,7 +1960,8 @@ function updateCartBar(){
   const info = document.getElementById("cart-info");
   const {total, count} = cartTotals();
   if(!count){ bar.classList.remove("show"); document.getElementById("cart-panel").classList.remove("show"); return; }
-  info.innerHTML = `<b>${count}</b> ${count===1?'item':'itens'} · <b>R$ ${total.toFixed(2).replace('.',',')}</b>`;
+  const fee = Number(SETTINGS.delivery_fee || 0);
+  info.innerHTML = `<b>${count}</b> ${count===1?'item':'itens'} · <b>R$ ${total.toFixed(2).replace('.',',')}</b>${fee>0 ? `<small style="display:block;font-size:11px;opacity:.75;">+ entrega ${brl(fee)} (retirada sem taxa)</small>` : ""}`;
   bar.classList.add("show");
   renderCartPanel();
 }
@@ -1917,6 +2042,9 @@ function editCartLineFromCheckout(key){
     name: document.getElementById("ck-name") ? document.getElementById("ck-name").value : "",
     phone: document.getElementById("ck-phone") ? document.getElementById("ck-phone").value : "",
     address: document.getElementById("ck-address") ? document.getElementById("ck-address").value : "",
+    bairro: document.getElementById("ck-bairro") ? document.getElementById("ck-bairro").value : "",
+    obs: document.getElementById("ck-obs") ? document.getElementById("ck-obs").value : "",
+    mode: checkoutMode,
     payment: checkoutPayment,
     troco: document.getElementById("ck-troco") ? document.getElementById("ck-troco").value : "",
     appliedCoupon: appliedCoupon ? {...appliedCoupon} : null,
@@ -1933,6 +2061,11 @@ function reopenCheckoutWithSnapshot(snap){
   if(nameEl) nameEl.value = snap.name;
   if(phoneEl) phoneEl.value = snap.phone;
   if(addrEl) addrEl.value = snap.address;
+  const bairroEl = document.getElementById("ck-bairro");
+  if(bairroEl) bairroEl.value = snap.bairro || "";
+  const obsEl = document.getElementById("ck-obs");
+  if(obsEl) obsEl.value = snap.obs || "";
+  if(snap.mode) setCheckoutMode(snap.mode);
   if(snap.appliedCoupon){
     appliedCoupon = snap.appliedCoupon;
     const couponEl = document.getElementById("ck-coupon");
@@ -1947,6 +2080,76 @@ function reopenCheckoutWithSnapshot(snap){
   if(trocoEl && snap.troco) trocoEl.value = snap.troco;
 }
 
+/* ===================== DETALHE DO PRODUTO ===================== */
+function cleanNote(s){ return String(s || "").replace(/[<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140); }
+
+function openProductDetail(product){
+  const cat = CATEGORIES.find(c=>c.id===product.cat) || {};
+  const {facts, text} = parseProductDesc(product.desc);
+  const desc = text || categoryBlurb(product.cat);
+  const available = isProductAvailableNow(product);
+  let qty = 1;
+  const overlay = document.getElementById("modal-overlay");
+  overlay.innerHTML = `
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
+      <div class="pd-media">
+        <span>${cat.icon || "🍨"}</span>
+        ${product.img ? `<img src="${escapeHTML(product.img)}" alt="${escapeHTML(product.name)}" onerror="this.remove();">` : ""}
+      </div>
+      <div class="pd-cat">${escapeHTML(cat.name || "")}</div>
+      <div class="modal-title">${escapeHTML(product.name)}</div>
+      <div class="pd-price">${product.discountPct ? `<span class="price-old">R$ ${product.price.toFixed(2).replace('.',',')}</span> ` : ''}R$ ${effectivePrice(product).toFixed(2).replace('.',',')}</div>
+      ${desc ? `<div class="pd-desc">${escapeHTML(desc)}</div>` : ""}
+      ${facts.length ? `<dl class="pd-facts">${facts.map(f=>`<div><dt>${escapeHTML(f.label)}</dt><dd>${escapeHTML(f.value)}</dd></div>`).join("")}</dl>` : ""}
+      ${available ? "" : `<div class="pd-avail">⏰ ${availabilityText(product)}.</div>`}
+      ${available && !product.customizable ? `
+        <div class="form-group">
+          <label>Observação (opcional)</label>
+          <textarea id="pd-note" rows="2" maxlength="140" placeholder="Algum pedido especial? Ex: sem cobertura"></textarea>
+        </div>
+        <div class="pd-qty">
+          <button type="button" id="pd-minus" aria-label="Diminuir">−</button>
+          <span id="pd-qty">1</span>
+          <button type="button" id="pd-plus" aria-label="Aumentar">+</button>
+        </div>` : ""}
+      ${available ? `<button class="modal-confirm" id="pd-add">${product.customizable ? "Montar do meu jeito →" : `Adicionar — R$ ${effectivePrice(product).toFixed(2).replace('.',',')}`}</button>` : ""}
+    </div>
+  `;
+  document.getElementById("modal-close").onclick = closeModal;
+  overlay.onclick = (e)=>{ if(e.target.id==="modal-overlay") closeModal(); };
+  overlay.classList.add("show");
+  document.body.style.overflow = "hidden";
+
+  const addBtn = document.getElementById("pd-add");
+  if(!addBtn) return;
+  if(product.customizable){
+    addBtn.onclick = ()=> openAcaiModal(product);
+    return;
+  }
+  const qtyEl = document.getElementById("pd-qty");
+  const refresh = ()=>{
+    qtyEl.textContent = qty;
+    addBtn.textContent = `Adicionar — R$ ${(effectivePrice(product)*qty).toFixed(2).replace('.',',')}`;
+  };
+  document.getElementById("pd-minus").onclick = ()=>{ qty = Math.max(1, qty-1); refresh(); };
+  document.getElementById("pd-plus").onclick = ()=>{ qty = Math.min(20, qty+1); refresh(); };
+  addBtn.onclick = (e)=>{
+    const note = cleanNote(document.getElementById("pd-note").value);
+    if(note){
+      cartLineCounter++;
+      cart.push({key:product.id+"_c"+cartLineCounter, id:product.id, name:product.name, unitPrice:effectivePrice(product), qty, note:`Obs: ${note}`});
+      trackEvent('add_to_cart', {currency:"BRL", value:effectivePrice(product)*qty, items:[{item_id:product.id, item_name:product.name, item_category:product.cat, price:effectivePrice(product), quantity:qty}]});
+      updateCartBar();
+    } else {
+      for(let i=0;i<qty;i++) addSimple(product);
+    }
+    flyAddFeedback(e.currentTarget);
+    closeModal();
+    refreshAllQty();
+  };
+}
+
 /* ===================== AÇAÍ MODAL ===================== */
 let modalState = null;
 
@@ -1955,6 +2158,7 @@ function openAcaiModal(product, initial, editKey){
     product,
     free: initial && initial.free ? [...initial.free] : [],
     extra: initial && initial.extra ? [...initial.extra] : [],
+    obs: initial && initial.obs ? initial.obs : "",
     editKey: editKey || null
   };
   const overlay = document.getElementById("modal-overlay");
@@ -2000,6 +2204,11 @@ function buildModalHTML(){
             <span class="topping-price">+R$ ${EXTRA_PRICE.toFixed(2).replace('.',',')}</span>
           </div>
         `).join("")}
+      </div>
+
+      <div class="form-group">
+        <label>Observação (opcional)</label>
+        <textarea id="acai-note" rows="2" maxlength="140" placeholder="Ex: leite condensado por cima, sem granola...">${escapeHTML(modalState.obs || "")}</textarea>
       </div>
 
       <button class="modal-confirm" id="modal-confirm">${modalState.editKey ? 'Salvar alterações' : 'Adicionar ao carrinho'} — R$ ${modalTotal().toFixed(2).replace('.',',')}</button>
@@ -2051,17 +2260,22 @@ function refreshModalUI(){
 
 function confirmAcai(){
   const {product, free, extra, editKey} = modalState;
+  const obsEl = document.getElementById("acai-note");
+  const obs = cleanNote(obsEl ? obsEl.value : "");
   const noteParts = [];
   if(free.length) noteParts.push(`Grátis: ${free.join(", ")}`);
   if(extra.length) noteParts.push(`Adicionais: ${extra.join(", ")} (+R$ ${(extra.length*EXTRA_PRICE).toFixed(2).replace('.',',')})`);
+  if(!free.length && !extra.length) noteParts.push("Sem complementos");
+  if(obs) noteParts.push(`Obs: ${obs}`);
   const lineData = {
     id: product.id,
     name: product.name,
     unitPrice: modalTotal(),
     qty: 1,
-    note: noteParts.join(" · ") || "Sem complementos",
+    note: noteParts.join(" · "),
     free: [...free],
-    extra: [...extra]
+    extra: [...extra],
+    obs
   };
 
   if(editKey){
@@ -2081,9 +2295,11 @@ function confirmAcai(){
 
 /* ===================== CHECKOUT MODAL ===================== */
 let checkoutPayment = null;
+let checkoutMode = "entrega"; // "entrega" | "retirada"
 
 function openCheckoutModal(){
   checkoutPayment = null;
+  checkoutMode = "entrega";
   appliedCoupon = null;
   checkoutRoletaPrize = getStoredRoletaPrize();
   roletaSpinning = false;
@@ -2099,9 +2315,11 @@ function openCheckoutModal(){
       const nameEl = document.getElementById("ck-name");
       const phoneEl = document.getElementById("ck-phone");
       const addrEl = document.getElementById("ck-address");
+      const bairroEl = document.getElementById("ck-bairro");
       if(nameEl && saved.name) nameEl.value = saved.name;
       if(phoneEl && saved.phone) phoneEl.value = saved.phone;
       if(addrEl && saved.address) addrEl.value = saved.address;
+      if(bairroEl && saved.bairro) bairroEl.value = saved.bairro;
     }
   }catch(e){}
 
@@ -2155,12 +2373,21 @@ function buildCheckoutHTML(){
       <button class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
       <div class="modal-title">Finalizar Pedido</div>
       <div class="modal-sub">Preencha seus dados para enviarmos o pedido certinho pelo WhatsApp.</div>
-      ${computeStoreOpenNow() ? '' : '<div class="modal-sub" style="color:#e8c56a;margin-top:6px;">⏰ A loja está fechada agora. Se quiser, envie o pedido mesmo assim: ele fica na fila e é preparado quando abrirmos.</div>'}
+      ${computeStoreOpenNow() ? '' : (()=>{ const next = nextOpeningText(); return `<div class="ck-closed">🔒 <b>Estamos fechados agora${next ? ` — abrimos ${next}` : ""}.</b><br>Seu pedido fica agendado e é preparado assim que abrirmos. Confirmamos tudo pelo WhatsApp.</div>`; })()}
+
+      <div class="form-group">
+        <label>Como você quer receber?</label>
+        <div class="payment-options" id="mode-options">
+          <div class="payment-opt mode-opt selected" data-mode="entrega">🛵 Entrega</div>
+          <div class="payment-opt mode-opt" data-mode="retirada">🏪 Retirar no balcão</div>
+        </div>
+        <div class="ck-info" id="mode-info"></div>
+      </div>
 
       <div class="checkout-summary">
         <div id="checkout-items">${buildCheckoutItemsHTML()}</div>
         <div class="checkout-summary-row" id="coupon-row" style="display:none;"></div>
-        <div class="checkout-summary-row" id="delivery-fee-row"><span>Taxa de entrega</span><span>${deliveryFee>0 ? `R$ ${deliveryFee.toFixed(2).replace('.',',')}` : 'Grátis'}</span></div>
+        <div class="checkout-summary-row" id="delivery-fee-row">${feeRowHTML(deliveryFee)}</div>
         <div class="checkout-summary-total">
           <span>Total</span>
           <span id="checkout-total-value">R$ ${total.toFixed(2).replace('.',',')}</span>
@@ -2191,10 +2418,23 @@ function buildCheckoutHTML(){
         <div class="field-error" id="ck-phone-error">Informe um WhatsApp válido</div>
       </div>
 
+      <div id="address-fields">
+        <div class="form-group">
+          <label>Endereço de entrega</label>
+          <textarea id="ck-address" rows="2" placeholder="Rua, número e complemento"></textarea>
+          <div class="field-error" id="ck-address-error">Informe o endereço de entrega</div>
+        </div>
+        <div class="form-group">
+          <label>Bairro</label>
+          <input type="text" id="ck-bairro" placeholder="Ex: Centro">
+          <div class="field-hint">Entregamos só em ${DELIVERY_AREA}.</div>
+          <div class="field-error" id="ck-bairro-error">Informe o bairro</div>
+        </div>
+      </div>
+
       <div class="form-group">
-        <label>Endereço de entrega</label>
-        <textarea id="ck-address" rows="2" placeholder="Rua, número, bairro, complemento"></textarea>
-        <div class="field-error" id="ck-address-error">Informe o endereço de entrega</div>
+        <label>Observação do pedido (opcional)</label>
+        <textarea id="ck-obs" rows="2" maxlength="200" placeholder="Ex: ponto de referência, tocar o interfone, sem talher..."></textarea>
       </div>
 
       <div class="form-group">
@@ -2205,6 +2445,7 @@ function buildCheckoutHTML(){
           <div class="payment-opt" data-method="Dinheiro">Dinheiro</div>
         </div>
         <div class="field-error" id="ck-payment-error">Escolha a forma de pagamento</div>
+        <div id="payment-info"></div>
       </div>
 
       <div class="form-group" id="troco-group" style="display:none;">
@@ -2215,6 +2456,44 @@ function buildCheckoutHTML(){
       <button class="modal-confirm" id="modal-confirm">Enviar pedido no WhatsApp</button>
     </div>
   `;
+}
+
+function feeRowHTML(deliveryFee){
+  if(checkoutMode === "retirada") return `<span>Retirada no balcão</span><span>Sem taxa</span>`;
+  return `<span>Taxa de entrega (${DELIVERY_AREA})</span><span>${deliveryFee>0 ? brl(deliveryFee) : 'Grátis'}</span>`;
+}
+
+function renderModeInfo(){
+  const el = document.getElementById("mode-info");
+  if(!el) return;
+  const fee = Number(SETTINGS.delivery_fee || 0);
+  el.innerHTML = checkoutMode === "retirada"
+    ? `Retire em <b>${escapeHTML(SETTINGS.address)}</b>. Sem taxa. Avisamos no WhatsApp quando o pedido estiver pronto.`
+    : `Entregamos só em <b>${DELIVERY_AREA}</b> · taxa <b>${fee>0 ? brl(fee) : "grátis"}</b> · tempo estimado <b>${escapeHTML(deliveryTimeText())}</b>.`;
+  const addr = document.getElementById("address-fields");
+  if(addr) addr.style.display = checkoutMode === "retirada" ? "none" : "";
+}
+
+function renderPaymentInfo(){
+  const el = document.getElementById("payment-info");
+  if(!el) return;
+  const {total} = checkoutTotals();
+  if(checkoutPayment === "Pix"){
+    el.innerHTML = PIX_KEY
+      ? `<div class="pix-box">Pague <b>${brl(total)}</b> no Pix e mande o comprovante no WhatsApp junto com o pedido.
+           <div class="pix-key"><code id="pix-key">${escapeHTML(PIX_KEY)}</code><button type="button" id="pix-copy">Copiar</button></div>
+           Chave Pix da Bellucci.</div>`
+      : `<div class="pix-box">Ao enviar o pedido, mandamos a <b>chave Pix</b> no WhatsApp. Pague <b>${brl(total)}</b> e envie o comprovante por lá.</div>`;
+    const copy = document.getElementById("pix-copy");
+    if(copy) copy.onclick = async ()=>{
+      try{ await navigator.clipboard.writeText(PIX_KEY); copy.textContent = "Copiada ✓"; }
+      catch(e){ const r = document.createRange(); r.selectNodeContents(document.getElementById("pix-key")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copy.textContent = "Selecionada"; }
+    };
+  } else if(checkoutPayment === "Cartão"){
+    el.innerHTML = `<div class="ck-info">${checkoutMode === "retirada" ? "Pagamento com cartão no balcão." : "Pagamento com cartão na entrega."}</div>`;
+  } else {
+    el.innerHTML = "";
+  }
 }
 
 function renderCheckoutSummary(){
@@ -2234,8 +2513,10 @@ function renderCheckoutSummary(){
   }
   const deliveryFeeRow = document.getElementById("delivery-fee-row");
   if(deliveryFeeRow){
-    deliveryFeeRow.innerHTML = `<span>Taxa de entrega</span><span>${deliveryFee>0 ? `R$ ${deliveryFee.toFixed(2).replace('.',',')}` : 'Grátis'}</span>`;
+    deliveryFeeRow.innerHTML = feeRowHTML(deliveryFee);
   }
+  renderModeInfo();
+  renderPaymentInfo();
   const totalEl = document.getElementById("checkout-total-value");
   if(totalEl) totalEl.textContent = `R$ ${total.toFixed(2).replace('.',',')}`;
 
@@ -2246,6 +2527,12 @@ function renderCheckoutSummary(){
   }
 }
 
+function setCheckoutMode(mode){
+  checkoutMode = mode === "retirada" ? "retirada" : "entrega";
+  document.querySelectorAll("#mode-options .mode-opt").forEach(o=>o.classList.toggle("selected", o.dataset.mode===checkoutMode));
+  renderCheckoutSummary();
+}
+
 function wireCheckoutEvents(){
   document.getElementById("modal-close").onclick = closeModal;
   document.getElementById("modal-overlay").onclick = (e)=>{ if(e.target.id==="modal-overlay") closeModal(); };
@@ -2253,15 +2540,21 @@ function wireCheckoutEvents(){
   const phoneEl = document.getElementById("ck-phone");
   if(phoneEl) phoneEl.addEventListener("input", ()=> formatPhoneInput(phoneEl));
 
-  document.querySelectorAll(".payment-opt").forEach(opt=>{
+  document.querySelectorAll("#payment-options .payment-opt").forEach(opt=>{
     opt.onclick = ()=>{
       checkoutPayment = opt.dataset.method;
-      document.querySelectorAll(".payment-opt").forEach(o=>o.classList.remove("selected"));
+      document.querySelectorAll("#payment-options .payment-opt").forEach(o=>o.classList.remove("selected"));
       opt.classList.add("selected");
       document.getElementById("troco-group").style.display = checkoutPayment==="Dinheiro" ? "block" : "none";
       document.getElementById("ck-payment-error").classList.remove("show");
+      renderPaymentInfo();
     };
   });
+
+  document.querySelectorAll("#mode-options .mode-opt").forEach(opt=>{
+    opt.onclick = ()=> setCheckoutMode(opt.dataset.mode);
+  });
+  renderModeInfo();
 
   document.getElementById("ck-coupon-apply").onclick = ()=> applyCouponCode(document.getElementById("ck-coupon").value);
   document.getElementById("ck-coupon").addEventListener("keydown", e=>{
@@ -2299,44 +2592,77 @@ async function insertOrderRecord({name, phone, address, payment, troco, total}){
   return false;
 }
 
+// a mensagem vai só com texto simples: emoji no link do wa.me aparece como "�"
+// em alguns celulares/WhatsApp Web
+function buildWhatsAppMessage({name, phone, mode, address, bairro, obs, troco, open}){
+  const {discount, total, deliveryFee} = checkoutTotals();
+  const lines = ["Olá, Bellucci! Quero fazer o seguinte pedido:", ""];
+  if(!open){
+    const next = nextOpeningText();
+    lines.push(`(Pedido agendado: enviado com a loja fechada${next ? `, para quando abrir ${next}` : ""})`, "");
+  }
+  cart.forEach(l=>{
+    lines.push(`- ${l.qty}x ${l.name} — ${brl(l.unitPrice*l.qty)}`);
+    if(l.note) lines.push(`   ${l.note}`);
+  });
+  if(appliedCoupon) lines.push("", `Cupom ${appliedCoupon.code}: -${brl(discount)}`);
+  lines.push("", mode === "retirada" ? "Retirada no balcão: sem taxa" : `Taxa de entrega: ${deliveryFee>0 ? brl(deliveryFee) : "grátis"}`);
+  lines.push(`Total: ${brl(total)}`, "");
+  lines.push(`Nome: ${name}`);
+  lines.push(`WhatsApp: ${phone}`);
+  if(mode === "retirada") lines.push(`Receber: retirada no balcão (${SETTINGS.address})`);
+  else lines.push(`Receber: entrega`, `Endereço: ${address}`, `Bairro: ${bairro} — ${DELIVERY_AREA}`);
+  lines.push(`Pagamento: ${checkoutPayment}${checkoutPayment==="Dinheiro" && troco ? ` (troco para ${troco})` : ""}`);
+  if(checkoutPayment === "Pix") lines.push(PIX_KEY ? `Chave Pix: ${PIX_KEY} (vou mandar o comprovante)` : "Me manda a chave Pix, por favor.");
+  if(obs) lines.push(`Observação: ${obs}`);
+  if(checkoutRoletaPrize && checkoutRoletaPrize.kind !== "none"){
+    lines.push("", `Prêmio Roleta Bellucci: ${checkoutRoletaPrize.value} (${checkoutRoletaPrize.code})`);
+  }
+  return lines.join("\n");
+}
+
+const LAST_ORDER_KEY = "bellucci_last_order";
+
 async function submitCheckout(){
   const name = document.getElementById("ck-name").value.trim();
   const phone = document.getElementById("ck-phone").value.trim();
   const phoneDigits = phone.replace(/\D/g,"");
   const address = document.getElementById("ck-address").value.trim();
+  const bairro = document.getElementById("ck-bairro").value.trim();
+  const obs = cleanNote(document.getElementById("ck-obs").value).slice(0, 200);
   const trocoEl = document.getElementById("ck-troco");
   const troco = trocoEl ? trocoEl.value.trim() : "";
+  const delivery = checkoutMode !== "retirada";
 
   let valid = true;
   document.getElementById("ck-name-error").classList.toggle("show", !name);
   if(!name) valid = false;
   document.getElementById("ck-phone-error").classList.toggle("show", phoneDigits.length < 10);
   if(phoneDigits.length < 10) valid = false;
-  document.getElementById("ck-address-error").classList.toggle("show", !address);
-  if(!address) valid = false;
+  document.getElementById("ck-address-error").classList.toggle("show", delivery && !address);
+  if(delivery && !address) valid = false;
+  document.getElementById("ck-bairro-error").classList.toggle("show", delivery && !bairro);
+  if(delivery && !bairro) valid = false;
   document.getElementById("ck-payment-error").classList.toggle("show", !checkoutPayment);
   if(!checkoutPayment) valid = false;
-  if(!valid) return;
-
-  const {discount, total, deliveryFee} = checkoutTotals();
-  let lines = ["Olá, Bellucci! 👋 Quero fazer o seguinte pedido:", ""];
-  cart.forEach(l=>{
-    const subtotal = l.unitPrice*l.qty;
-    lines.push(`• ${l.qty}x ${l.name} — R$ ${subtotal.toFixed(2).replace('.',',')}`);
-    if(l.note) lines.push(`   ${l.note}`);
-  });
-  if(appliedCoupon){
-    lines.push("", `Cupom ${appliedCoupon.code}: -R$ ${discount.toFixed(2).replace('.',',')}`);
+  if(!valid){
+    const firstErr = document.querySelector(".field-error.show");
+    if(firstErr) firstErr.scrollIntoView({behavior:"smooth", block:"center"});
+    return;
   }
-  lines.push("", `Taxa de entrega: ${deliveryFee>0 ? `R$ ${deliveryFee.toFixed(2).replace('.',',')}` : 'Grátis'}`);
-  lines.push(`Total: R$ ${total.toFixed(2).replace('.',',')}`, "");
-  lines.push(`Nome: ${name}`);
-  lines.push(`Endereço: ${address}`);
-  lines.push(`Pagamento: ${checkoutPayment}${checkoutPayment==="Dinheiro" && troco ? ` (troco para ${troco})` : ""}`);
 
-  if(checkoutRoletaPrize && checkoutRoletaPrize.kind !== "none"){
-    lines.push("", `🎉 Prêmio Roleta Bellucci: ${checkoutRoletaPrize.value} (${checkoutRoletaPrize.code})`);
-  }
+  const open = computeStoreOpenNow();
+  const {total} = checkoutTotals();
+  const text = buildWhatsAppMessage({name, phone, mode: checkoutMode, address, bairro, obs, troco, open});
+  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+
+  // abre a aba do WhatsApp JÁ no clique: no iPhone/Android, window.open depois de
+  // um await é bloqueado e o cliente ficava sem WhatsApp e sem sacola
+  let waWin = null;
+  try{ waWin = window.open("", "_blank"); }catch(e){}
+
+  const btn = document.getElementById("modal-confirm");
+  if(btn){ btn.disabled = true; btn.textContent = "Enviando..."; }
 
   trackEvent('purchase', {
     transaction_id: "BL" + Date.now(),
@@ -2345,23 +2671,76 @@ async function submitCheckout(){
     items: cart.map(l=>({item_id:l.id, item_name:l.name, price:l.unitPrice, quantity:l.qty}))
   });
 
-  await insertOrderRecord({name, phone: phoneDigits, address, payment: checkoutPayment, troco, total});
+  // endereço/observação vão no campo address do pedido (o painel mostra esse campo)
+  const addressField = (delivery ? `${address} — ${bairro}, ${DELIVERY_AREA}` : "RETIRADA NO BALCÃO")
+    + (obs ? ` | Obs: ${obs}` : "") + (open ? "" : " | AGENDADO (loja fechada)");
+  await insertOrderRecord({name, phone: phoneDigits, address: addressField, payment: checkoutPayment, troco, total});
   if(appliedCoupon){
     try{ await window.sb.rpc('redeem_coupon', {p_code: appliedCoupon.code}); }catch(e){}
   }
 
-  try{ localStorage.setItem("bellucci_customer", JSON.stringify({name, phone, address})); }catch(e){}
+  try{ localStorage.setItem("bellucci_customer", JSON.stringify({name, phone, address, bairro})); }catch(e){}
 
-  const msg = encodeURIComponent(lines.join("\n"));
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+  // guarda o pedido enviado: se o WhatsApp não abrir ou o cliente voltar sem
+  // mandar, dá pra abrir de novo ou recuperar a sacola
+  try{ localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({at: Date.now(), waUrl, cart, cartLineCounter, total})); }catch(e){}
 
-  closeModal();
+  if(waWin && !waWin.closed){
+    try{ waWin.location.href = waUrl; }catch(e){ waWin = null; }
+  }
+  if(!waWin) window.location.href = waUrl;
+
   cart = [];
   appliedCoupon = null;
   checkoutRoletaPrize = null;
   setStoredRoletaPrize(null);
   updateCartBar();
   refreshAllQty();
+  showOrderSentModal();
+}
+
+function readLastOrder(){
+  try{
+    const o = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "null");
+    // vale por 6 horas
+    return o && Date.now() - o.at < 6*3600*1000 ? o : null;
+  }catch(e){ return null; }
+}
+
+function showOrderSentModal(){
+  const last = readLastOrder();
+  if(!last) return;
+  checkoutReturnSnapshot = null;
+  const overlay = document.getElementById("modal-overlay");
+  overlay.innerHTML = `
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
+      <div class="modal-title">Pedido pronto para enviar ✅</div>
+      <div class="modal-sub">Abrimos o WhatsApp com o seu pedido (${brl(last.total)}). <b>Toque em enviar lá</b> para a gente receber e confirmar.</div>
+      <div class="sent-actions">
+        <a class="btn btn-primary" href="${last.waUrl}" target="_blank" rel="noopener">Abrir o WhatsApp de novo</a>
+        <button type="button" class="btn btn-outline" id="sent-restore">Voltar e editar o pedido</button>
+        <button type="button" class="btn btn-outline" id="sent-done">Já enviei, obrigado!</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("modal-close").onclick = closeModal;
+  overlay.onclick = (e)=>{ if(e.target.id==="modal-overlay") closeModal(); };
+  document.getElementById("sent-done").onclick = ()=>{ try{ localStorage.removeItem(LAST_ORDER_KEY); }catch(e){} closeModal(); };
+  document.getElementById("sent-restore").onclick = ()=>{
+    const o = readLastOrder();
+    if(o && Array.isArray(o.cart)){
+      cart = o.cart;
+      cartLineCounter = Math.max(cartLineCounter, Number(o.cartLineCounter || 0));
+    }
+    try{ localStorage.removeItem(LAST_ORDER_KEY); }catch(e){}
+    closeModal();
+    updateCartBar();
+    refreshAllQty();
+    if(cart.length) openCheckoutModal();
+  };
+  overlay.classList.add("show");
+  document.body.style.overflow = "hidden";
 }
 
 /* ===================== BOOT (carrega dados do Supabase e monta a UI) ===================== */
@@ -2432,8 +2811,12 @@ async function boot(){
 
     items.forEach(p=>{
       const card = document.createElement("div");
-      card.className = "card";
-      card.dataset.search = `${p.name} ${p.desc||""} ${cat.name}`;
+      card.className = "card" + (isProductAvailableNow(p) ? "" : " unavailable");
+      card.dataset.search = `${p.name} ${p.desc||""} ${cat.name} ${categoryBlurb(p.cat)}`;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", `Ver detalhes de ${p.name}`);
+      // toque no card abre o detalhe; os botões de quantidade continuam funcionando sozinhos
+      card.addEventListener("click", (e)=>{ if(!e.target.closest(".qty-wrap")) openProductDetail(p); });
       card.innerHTML = `
         ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
         ${p.discountPct ? `<span class="discount-badge">-${Math.round(p.discountPct*100)}%</span>` : ""}
@@ -2445,7 +2828,7 @@ async function boot(){
         </div>
         <div class="card-body">
           <h3>${p.name}</h3>
-          <div class="desc">${p.desc || cat.name}</div>
+          <div class="desc">${escapeHTML(isProductAvailableNow(p) ? cardShortDesc(p) : availabilityText(p))}</div>
           <div class="card-footer">
             <span class="price">${p.discountPct ? `<span class="price-old">R$ ${p.price.toFixed(2).replace('.',',')}</span>` : ''}R$ ${effectivePrice(p).toFixed(2).replace('.',',')}</span>
             <div class="qty-wrap" data-id="${p.id}"></div>
@@ -2487,6 +2870,11 @@ async function boot(){
   /* ---- restore cart now that PRODUCTS is loaded ---- */
   updateCartBar();
   refreshAllQty();
+
+  // voltou pro site logo depois de mandar o pedido (ou o WhatsApp abriu nesta aba):
+  // oferece abrir de novo ou recuperar a sacola, em vez de mostrar tudo vazio
+  const last = readLastOrder();
+  if(!cart.length && last && Date.now() - last.at < 30*60*1000) showOrderSentModal();
 }
 
 /* ===================== APPLY SETTINGS (horário, whatsapp, endereço) ===================== */
@@ -2518,6 +2906,52 @@ function computeStoreOpenNow(){
   return nowMinutes >= openMinutes && nowMinutes < closeMinutes;
 }
 
+const WEEK_KEYS = ["sun","mon","tue","wed","thu","fri","sat"];
+const WEEK_NAMES = {sun:"domingo",mon:"segunda",tue:"terça",wed:"quarta",thu:"quinta",fri:"sexta",sat:"sábado"};
+const WEEK_SHORT = {sun:"Dom",mon:"Seg",tue:"Ter",wed:"Qua",thu:"Qui",fri:"Sex",sat:"Sáb"};
+
+// dia da semana (0=domingo) e minutos de agora no horário de Brasília
+function nowSaoPaulo(){
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
+  }).formatToParts(new Date());
+  const wd = parts.find(p=>p.type==="weekday").value.toLowerCase().slice(0,3);
+  return { day: WEEK_KEYS.indexOf(wd), minutes: (Number(parts.find(p=>p.type==="hour").value)%24)*60 + Number(parts.find(p=>p.type==="minute").value) };
+}
+
+// "hoje às 13h", "amanhã (segunda) às 13h" ou "quarta às 13h"; null se não houver horário
+function nextOpeningText(){
+  if(!SETTINGS.hours || SETTINGS.store_open_override === false) return null;
+  const {day, minutes} = nowSaoPaulo();
+  for(let i=0;i<8;i++){
+    const key = WEEK_KEYS[(day+i)%7];
+    const h = SETTINGS.hours[key];
+    if(!h || h.closed) continue;
+    const [oh, om] = h.open.split(":").map(Number);
+    if(i===0 && minutes >= oh*60+om) continue;
+    const when = i===0 ? "hoje" : i===1 ? `amanhã (${WEEK_NAMES[key]})` : WEEK_NAMES[key];
+    return `${when} às ${fmtHour(h.open)}`;
+  }
+  return null;
+}
+
+// agrupa dias seguidos com o mesmo horário: "Seg a Sáb: 13h às 23h", "Dom: fechado"
+function hoursLines(){
+  if(!SETTINGS.hours) return [];
+  const order = ["mon","tue","wed","thu","fri","sat","sun"];
+  const label = k=>{ const h = SETTINGS.hours[k]; return !h || h.closed ? "fechado" : `${fmtHour(h.open)} às ${fmtHour(h.close)}`; };
+  const groups = [];
+  order.forEach(k=>{
+    const last = groups[groups.length-1];
+    if(last && last.text === label(k)) last.to = k;
+    else groups.push({from:k, to:k, text:label(k)});
+  });
+  return groups.map(g=>`${WEEK_SHORT[g.from]}${g.to!==g.from ? ` a ${WEEK_SHORT[g.to]}` : ""}: ${g.text}`);
+}
+
+function brl(v){ return `R$ ${Number(v).toFixed(2).replace('.',',')}`; }
+function deliveryTimeText(){ return String(SETTINGS.delivery_time || "").replace(/(\d)\s*-\s*(\d)/, "$1–$2").replace(/min$/, " min"); }
+
 function applySettingsToDOM(){
   document.querySelectorAll("[data-wa-link]").forEach(el=>{
     el.href = `https://wa.me/${SETTINGS.whatsapp_number}`;
@@ -2526,19 +2960,40 @@ function applySettingsToDOM(){
   const addressEl = document.getElementById("footer-address");
   if(addressEl) addressEl.textContent = SETTINGS.address;
 
+  const fee = Number(SETTINGS.delivery_fee || 0);
+  const feeText = fee > 0 ? brl(fee) : "grátis";
+
   const deliveryEl = document.getElementById("footer-delivery");
-  if(deliveryEl) deliveryEl.textContent = `Entrega em ${SETTINGS.delivery_time}`;
+  if(deliveryEl) deliveryEl.textContent = `Delivery só em ${DELIVERY_AREA} · taxa ${feeText} · ${deliveryTimeText()}`;
 
   const statDelivery = document.getElementById("stat-delivery");
-  if(statDelivery) statDelivery.textContent = SETTINGS.delivery_time;
+  if(statDelivery) statDelivery.textContent = deliveryTimeText();
+
+  const statFee = document.getElementById("stat-fee");
+  if(statFee) statFee.textContent = fee > 0 ? brl(fee).replace(",00","") : "Grátis";
 
   const statMinOrder = document.getElementById("stat-minorder");
-  if(statMinOrder) statMinOrder.textContent = SETTINGS.min_order > 0 ? `R$ ${SETTINGS.min_order.toFixed(2).replace('.',',')}` : "R$0";
-
-  const statFlavors = document.getElementById("stat-flavors");
-  if(statFlavors) statFlavors.textContent = PRODUCTS.length + "+";
+  if(statMinOrder) statMinOrder.textContent = SETTINGS.min_order > 0 ? brl(SETTINGS.min_order) : "Sem mínimo";
 
   const open = computeStoreOpenNow();
+  const next = open ? null : nextOpeningText();
+  const lines = hoursLines();
+  const infoEl = document.getElementById("store-info");
+  if(infoEl){
+    infoEl.innerHTML = open
+      ? `<div class="store-info-box">
+           <span>🟢 <b>Aberto agora</b></span>
+           <span>${lines.map(escapeHTML).join(" · ")}</span>
+           <span>🛵 Delivery em ${DELIVERY_AREA}: <b>${feeText}</b> · ${deliveryTimeText()}</span>
+         </div>`
+      : `<div class="store-info-box closed">
+           <span class="closed-title">🔒 Estamos fechados agora${next ? ` — abrimos ${next}` : ""}</span>
+           <span class="closed-sub">Você pode montar e enviar o pedido: ele fica agendado e é preparado assim que abrirmos.</span>
+           <span class="closed-sub">${lines.map(escapeHTML).join(" · ")}</span>
+         </div>`;
+  }
+  const checkoutBtn = document.getElementById("checkout-btn");
+  if(checkoutBtn) checkoutBtn.textContent = open ? "Finalizar no WhatsApp →" : "Agendar pedido →";
   const statusEl = document.getElementById("store-status");
   if(statusEl){
     statusEl.classList.add("show");
@@ -2548,12 +3003,8 @@ function applySettingsToDOM(){
 
   const hoursEl = document.getElementById("footer-hours");
   if(hoursEl && SETTINGS.hours){
-    const dayNames = {mon:"Seg",tue:"Ter",wed:"Qua",thu:"Qui",fri:"Sex",sat:"Sáb",sun:"Dom"};
-    const order = ["mon","tue","wed","thu","fri","sat","sun"];
-    hoursEl.textContent = order
-      .filter(k=>SETTINGS.hours[k] && !SETTINGS.hours[k].closed)
-      .map(k=>`${dayNames[k]} ${SETTINGS.hours[k].open}–${SETTINGS.hours[k].close}`)
-      .join(" · ");
+    const hotdog = TIME_RESTRICTED[0] ? `<p>Cachorro-quente a partir das ${fmtHour(TIME_RESTRICTED[0].from)}</p>` : "";
+    hoursEl.innerHTML = `<p><b>Balcão e delivery</b> (mesmo horário)</p>${lines.map(l=>`<p>${escapeHTML(l)}</p>`).join("")}${hotdog}`;
   }
 }
 
@@ -2607,8 +3058,13 @@ function applySearch(){
     section.style.display = (q && !sectionHasMatch) ? "none" : "";
     if(sectionHasMatch) anyVisible = true;
   });
-  searchEmpty.style.display = (q && !anyVisible) ? "block" : "none";
+  // "combo", "monte", "promo", "desconto" levam ao Monte seu combo (não é um produto do banco)
+  const comboMatch = !!q && q.length >= 3 && ["combo","monte seu combo","promocao","desconto","kit"].some(k=> k.includes(q) || q.includes(k));
+  document.getElementById("search-combo").style.display = comboMatch ? "block" : "none";
+  searchEmpty.style.display = (q && !anyVisible && !comboMatch) ? "block" : "none";
 }
+
+document.getElementById("search-combo").addEventListener("click", ()=> openComboModal());
 
 searchInput.addEventListener("input", applySearch);
 searchClear.addEventListener("click", ()=>{
